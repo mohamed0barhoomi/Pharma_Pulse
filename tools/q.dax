@@ -1,0 +1,1 @@
+EVALUATE ROW("rev",[Sales Revenue HT],"n",[Number of Sales],"asof",[Data As Of],"p1",[Customer Alerts Critical],"p2",[Customer Alerts High],"urg",[Urgent Customer Overdue],"s1",[Supplier Alerts Critical],"s2",[Supplier Alerts High],"low",[Low Stock Products])

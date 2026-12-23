@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+pyodbc
+pandas==2.3.3
+numpy==2.4.2
+scikit-learn==1.9.1
+xgboost==3.5.0
+joblib
+anthropic
+python-dotenv
+pytest
+httpx
+faster-whisper==1.2.1
+edge-tts==7.4.2

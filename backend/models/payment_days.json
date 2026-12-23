@@ -1,0 +1,577 @@
+{
+ "key": "payment_days",
+ "notebook": "regression_fourniseur.ipynb",
+ "notebook_sha256": "ae999a247a923327d00a6ad59f586de7dc510cfc88d8e3eaa02f02caab739b13",
+ "training_file": "merged_fournisseurs.csv",
+ "algorithm": "LinearRegression",
+ "features": [
+  "DocumentDate",
+  "TotalNetHt",
+  "TotalTva",
+  "TotalTtc",
+  "FinalPrice",
+  "PaymentMode_Id",
+  "TotalDiscount",
+  "CreatedDate",
+  "ValidatedDate",
+  "TotalRetenueSurTtc",
+  "cosld",
+  "year",
+  "month",
+  "weekday",
+  "validation_delay_h",
+  "n_products",
+  "total_quantity",
+  "mean_tva_rate",
+  "first_payment_date",
+  "company_name",
+  "company_is_guest",
+  "company_code",
+  "supplier_city",
+  "supplier_postal_code",
+  "supplier_balance"
+ ],
+ "encoded": [
+  "DocumentDate",
+  "CreatedDate",
+  "ValidatedDate",
+  "first_payment_date",
+  "company_name",
+  "company_code",
+  "supplier_city"
+ ],
+ "n_train": 375,
+ "n_test": 94,
+ "metrics": {
+  "r2": 0.9817564669115142,
+  "mae": 6.198014607479288,
+  "rmse": 7.274031222217831
+ },
+ "target_min": 0.3597222222222222,
+ "target_max": 190.39513888888888,
+ "classes": [],
+ "sklearn": "1.8.0",
+ "built": "2026-12-22T17:09:11",
+ "sample_input": [
+  [
+   5.0,
+   2484.0,
+   471.96,
+   2955.96,
+   2956.96,
+   1.0,
+   0.0,
+   20.0,
+   15.0,
+   0.0,
+   0.0,
+   2024.0,
+   10.0,
+   1.0,
+   2.05,
+   5.0,
+   101.0,
+   19.0,
+   78.0,
+   33.0,
+   0.0,
+   23.0,
+   3.0,
+   69004.0,
+   13386.323
+  ],
+  [
+   54.0,
+   305.88,
+   58.117,
+   363.997,
+   364.997,
+   1.0,
+   0.0,
+   276.0,
+   254.0,
+   0.0,
+   23287.303,
+   2024.0,
+   12.0,
+   1.0,
+   0.0,
+   4.0,
+   17.0,
+   19.0,
+   112.0,
+   29.0,
+   0.0,
+   18.0,
+   7.0,
+   75019.0,
+   26806.946
+  ],
+  [
+   89.0,
+   2154.986,
+   392.836,
+   2547.822,
+   2548.822,
+   1.0,
+   0.0,
+   426.0,
+   412.0,
+   0.0,
+   5565.127,
+   2025.0,
+   1.0,
+   0.0,
+   549.85,
+   14.0,
+   90.0,
+   19.0,
+   128.0,
+   2.0,
+   0.0,
+   4.0,
+   7.0,
+   75005.0,
+   -58.49
+  ],
+  [
+   1.0,
+   398.654,
+   75.745,
+   474.399,
+   475.399,
+   0.0,
+   0.0,
+   6.0,
+   14.0,
+   0.0,
+   0.0,
+   2024.0,
+   10.0,
+   3.0,
+   88.68333333333334,
+   11.0,
+   22.0,
+   19.0,
+   161.0,
+   69.0,
+   0.0,
+   16.0,
+   7.0,
+   75017.0,
+   1264.68
+  ],
+  [
+   16.0,
+   1831.51,
+   347.986,
+   2179.496,
+   2179.496,
+   1.0,
+   0.0,
+   80.0,
+   74.0,
+   0.0,
+   866.745,
+   2024.0,
+   10.0,
+   1.0,
+   1.4,
+   15.0,
+   24.0,
+   19.0,
+   163.0,
+   41.0,
+   0.0,
+   28.0,
+   3.0,
+   69009.0,
+   1979.874
+  ]
+ ],
+ "sample_output": [
+  85.71017608206603,
+  48.24600005491811,
+  26.46626053575892,
+  185.86096050645574,
+  168.01582743965264
+ ],
+ "supplier_file_values": {
+  "FOU0007": {
+   "supplier_postal_code": 75007.0,
+   "supplier_balance": 7650.6
+  },
+  "FOU0010": {
+   "supplier_postal_code": 75010.0,
+   "supplier_balance": 13722.487
+  },
+  "FOU0011": {
+   "supplier_postal_code": 75011.0,
+   "supplier_balance": 8686.722
+  },
+  "FOU0012": {
+   "supplier_postal_code": 75012.0,
+   "supplier_balance": 752.235
+  },
+  "FOU0013": {
+   "supplier_postal_code": 75013.0,
+   "supplier_balance": 39385.397
+  },
+  "FOU0014": {
+   "supplier_postal_code": 75014.0,
+   "supplier_balance": 6630.888
+  },
+  "FOU0017": {
+   "supplier_postal_code": 75017.0,
+   "supplier_balance": 1264.68
+  },
+  "FOU0002": {
+   "supplier_postal_code": 75002.0,
+   "supplier_balance": 2776.54
+  },
+  "FOU0019": {
+   "supplier_postal_code": 75019.0,
+   "supplier_balance": 26806.946
+  },
+  "FOU0020": {
+   "supplier_postal_code": 75020.0,
+   "supplier_balance": 6533.176
+  },
+  "FOU0016": {
+   "supplier_postal_code": 75016.0,
+   "supplier_balance": 2509.912
+  },
+  "FOU0021": {
+   "supplier_postal_code": 69001.0,
+   "supplier_balance": 16156.905
+  },
+  "FOU0022": {
+   "supplier_postal_code": 69002.0,
+   "supplier_balance": 6595.591
+  },
+  "FOU0024": {
+   "supplier_postal_code": 69004.0,
+   "supplier_balance": 13386.323
+  },
+  "FOU0025": {
+   "supplier_postal_code": 69005.0,
+   "supplier_balance": 3722.663
+  },
+  "FOU0026": {
+   "supplier_postal_code": 69006.0,
+   "supplier_balance": 0.0
+  },
+  "FOU0027": {
+   "supplier_postal_code": 69007.0,
+   "supplier_balance": 1409.205
+  },
+  "FOU0028": {
+   "supplier_postal_code": 69008.0,
+   "supplier_balance": 10292.621
+  },
+  "FOU0029": {
+   "supplier_postal_code": 69009.0,
+   "supplier_balance": 1979.874
+  },
+  "FOU0030": {
+   "supplier_postal_code": 69003.0,
+   "supplier_balance": 976.877
+  },
+  "FOU0031": {
+   "supplier_postal_code": 13001.0,
+   "supplier_balance": 5664.737
+  },
+  "FOU0032": {
+   "supplier_postal_code": 13002.0,
+   "supplier_balance": 11538.469
+  },
+  "FOU0005": {
+   "supplier_postal_code": 75005.0,
+   "supplier_balance": -58.49
+  },
+  "FOU0034": {
+   "supplier_postal_code": 13004.0,
+   "supplier_balance": 11516.295
+  },
+  "FOU0018": {
+   "supplier_postal_code": 75018.0,
+   "supplier_balance": 1203.922
+  },
+  "FOU0036": {
+   "supplier_postal_code": 13006.0,
+   "supplier_balance": 4011.538
+  },
+  "FOU0037": {
+   "supplier_postal_code": 13007.0,
+   "supplier_balance": 1566.3
+  },
+  "FOU0039": {
+   "supplier_postal_code": 13009.0,
+   "supplier_balance": 4937.746
+  },
+  "FOU0001": {
+   "supplier_postal_code": 75001.0,
+   "supplier_balance": 0.007
+  },
+  "FOU0041": {
+   "supplier_postal_code": 31000.0,
+   "supplier_balance": 1723.643
+  },
+  "FOU0008": {
+   "supplier_postal_code": 75008.0,
+   "supplier_balance": -3770.205
+  },
+  "FOU0040": {
+   "supplier_postal_code": 13010.0,
+   "supplier_balance": 2178.762
+  },
+  "FOU0042": {
+   "supplier_postal_code": 31100.0,
+   "supplier_balance": 3953.286
+  },
+  "FOU0043": {
+   "supplier_postal_code": 31200.0,
+   "supplier_balance": 2093.823
+  },
+  "FOU0023": {
+   "supplier_postal_code": 69003.0,
+   "supplier_balance": 2401.468
+  },
+  "FOU0044": {
+   "supplier_postal_code": 31300.0,
+   "supplier_balance": 561.304
+  },
+  "FOU0033": {
+   "supplier_postal_code": 13003.0,
+   "supplier_balance": 760.488
+  },
+  "FOU0006": {
+   "supplier_postal_code": 75006.0,
+   "supplier_balance": -385.56
+  },
+  "FOU0046": {
+   "supplier_postal_code": 31500.0,
+   "supplier_balance": 0.0
+  },
+  "FOU0047": {
+   "supplier_postal_code": 31600.0,
+   "supplier_balance": 7071.501
+  },
+  "FOU0048": {
+   "supplier_postal_code": 31700.0,
+   "supplier_balance": 0.0
+  },
+  "FOU0050": {
+   "supplier_postal_code": 31900.0,
+   "supplier_balance": 0.0
+  },
+  "FOU0051": {
+   "supplier_postal_code": 44000.0,
+   "supplier_balance": 378.804
+  },
+  "FOU0052": {
+   "supplier_postal_code": 44100.0,
+   "supplier_balance": 0.0
+  },
+  "FOU0053": {
+   "supplier_postal_code": 44200.0,
+   "supplier_balance": 1097.705
+  },
+  "FOU0055": {
+   "supplier_postal_code": 44400.0,
+   "supplier_balance": 1730.645
+  },
+  "FOU0054": {
+   "supplier_postal_code": 44300.0,
+   "supplier_balance": 2048.494
+  },
+  "FOU0056": {
+   "supplier_postal_code": 44500.0,
+   "supplier_balance": 2043.072
+  },
+  "FOU0057": {
+   "supplier_postal_code": 44600.0,
+   "supplier_balance": 0.0
+  },
+  "FOU0004": {
+   "supplier_postal_code": 75004.0,
+   "supplier_balance": 4451.236
+  },
+  "FOU0058": {
+   "supplier_postal_code": 44700.0,
+   "supplier_balance": 0.0
+  },
+  "FOU0059": {
+   "supplier_postal_code": 44800.0,
+   "supplier_balance": 0.0
+  },
+  "FOU0015": {
+   "supplier_postal_code": 75015.0,
+   "supplier_balance": 2876.733
+  },
+  "FOU0060": {
+   "supplier_postal_code": 44900.0,
+   "supplier_balance": 3741.252
+  },
+  "FOU0062": {
+   "supplier_postal_code": 59100.0,
+   "supplier_balance": 3690.835
+  },
+  "FOU0063": {
+   "supplier_postal_code": 59200.0,
+   "supplier_balance": 425.64
+  },
+  "FOU0064": {
+   "supplier_postal_code": 59300.0,
+   "supplier_balance": 0.0
+  },
+  "FOU0066": {
+   "supplier_postal_code": 59500.0,
+   "supplier_balance": 7669.256
+  },
+  "FOU0067": {
+   "supplier_postal_code": 59600.0,
+   "supplier_balance": 3170.561
+  },
+  "FOU0069": {
+   "supplier_postal_code": 59800.0,
+   "supplier_balance": 5775.547
+  },
+  "FOU0070": {
+   "supplier_postal_code": null,
+   "supplier_balance": null
+  },
+  "FOU0068": {
+   "supplier_postal_code": 59700.0,
+   "supplier_balance": 885.012
+  },
+  "FOU0072": {
+   "supplier_postal_code": null,
+   "supplier_balance": null
+  },
+  "FOU0073": {
+   "supplier_postal_code": 59900.0,
+   "supplier_balance": 0.0
+  },
+  "FOU0074": {
+   "supplier_postal_code": 38000.0,
+   "supplier_balance": 1148.119
+  },
+  "FOU0075": {
+   "supplier_postal_code": 38100.0,
+   "supplier_balance": 0.0
+  },
+  "FOU0076": {
+   "supplier_postal_code": 38200.0,
+   "supplier_balance": 2420.27
+  },
+  "FOU0061": {
+   "supplier_postal_code": 59000.0,
+   "supplier_balance": 334.93
+  },
+  "FOU0077": {
+   "supplier_postal_code": null,
+   "supplier_balance": null
+  },
+  "FOU0003": {
+   "supplier_postal_code": 75003.0,
+   "supplier_balance": 0.0
+  },
+  "FOU0078": {
+   "supplier_postal_code": 38300.0,
+   "supplier_balance": 4367.572
+  },
+  "FOU0079": {
+   "supplier_postal_code": null,
+   "supplier_balance": null
+  },
+  "FOU0081": {
+   "supplier_postal_code": 38400.0,
+   "supplier_balance": 0.0
+  },
+  "FOU0082": {
+   "supplier_postal_code": 38500.0,
+   "supplier_balance": 2128.491
+  },
+  "FOU0083": {
+   "supplier_postal_code": 38600.0,
+   "supplier_balance": 0.0
+  },
+  "FOU0009": {
+   "supplier_postal_code": 75009.0,
+   "supplier_balance": 0.0
+  },
+  "FOU0087": {
+   "supplier_postal_code": 38800.0,
+   "supplier_balance": 0.0
+  },
+  "FOU0088": {
+   "supplier_postal_code": 38900.0,
+   "supplier_balance": 402.038
+  },
+  "FOU0090": {
+   "supplier_postal_code": 6100.0,
+   "supplier_balance": 1052.389
+  },
+  "FOU0091": {
+   "supplier_postal_code": null,
+   "supplier_balance": null
+  },
+  "FOU0089": {
+   "supplier_postal_code": 6000.0,
+   "supplier_balance": 1356.914
+  },
+  "FOU0092": {
+   "supplier_postal_code": 6200.0,
+   "supplier_balance": 2900.285
+  },
+  "FOU0093": {
+   "supplier_postal_code": 6300.0,
+   "supplier_balance": 9392.599
+  },
+  "FOU0035": {
+   "supplier_postal_code": 13005.0,
+   "supplier_balance": 0.0
+  },
+  "FOU0094": {
+   "supplier_postal_code": 6400.0,
+   "supplier_balance": 0.0
+  },
+  "FOU0095": {
+   "supplier_postal_code": 6500.0,
+   "supplier_balance": 0.0
+  },
+  "FOU0096": {
+   "supplier_postal_code": 6600.0,
+   "supplier_balance": 1050.367
+  },
+  "FOU0097": {
+   "supplier_postal_code": null,
+   "supplier_balance": null
+  },
+  "FOU0098": {
+   "supplier_postal_code": 6700.0,
+   "supplier_balance": 1260.866
+  },
+  "FOU0104": {
+   "supplier_postal_code": null,
+   "supplier_balance": null
+  },
+  "FOU0105": {
+   "supplier_postal_code": null,
+   "supplier_balance": null
+  },
+  "FOU0107": {
+   "supplier_postal_code": 33100.0,
+   "supplier_balance": 5505.549
+  },
+  "FOU0108": {
+   "supplier_postal_code": null,
+   "supplier_balance": null
+  },
+  "FOU0114": {
+   "supplier_postal_code": 33600.0,
+   "supplier_balance": 1366.166
+  }
+ }
+}

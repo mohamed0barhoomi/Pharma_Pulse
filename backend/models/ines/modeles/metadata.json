@@ -1,0 +1,72 @@
+{
+  "versions": {
+    "python": "3.13.18",
+    "scikit-learn": "1.9.1",
+    "xgboost": "3.5.0",
+    "pandas": "3.0.5",
+    "numpy": "2.5.3"
+  },
+  "regression": {
+    "algorithme": "Ridge(alpha=3) sur log(prix)",
+    "colonnes": [
+      "log_cout",
+      "Famille",
+      "Marque",
+      "Tva"
+    ],
+    "tva_connues": [
+      0,
+      7,
+      19
+    ],
+    "test": {
+      "RMSE": 3.039,
+      "MAE": 1.634,
+      "erreur_moyenne_pct": 3.596,
+      "R2": 0.994
+    }
+  },
+  "classification": {
+    "algorithme": "XGBoost",
+    "colonnes": [
+      "prix_catalogue_ht",
+      "cout_achat_ht",
+      "marge_theorique_pct",
+      "tva",
+      "Product_Id",
+      "mot1_libelle"
+    ],
+    "classes": [
+      "Faible",
+      "Perte",
+      "Rentable"
+    ],
+    "test_complet": {
+      "accuracy": 0.844,
+      "f1_macro": 0.84
+    },
+    "test_produits_reels_uniquement": {
+      "accuracy": 0.777,
+      "f1_macro": 0.686
+    }
+  },
+  "clustering": {
+    "algorithme": "KMeans(k=3)",
+    "colonnes": [
+      "Prix d'achat HT",
+      "Prix de vente HT",
+      "Marge_Brute"
+    ],
+    "niveaux": {
+      "1": "Marge faible",
+      "0": "Marge moyenne",
+      "2": "Marge élevée"
+    },
+    "marge_moyenne": {
+      "1": 7.09,
+      "0": 21.44,
+      "2": 47.96
+    },
+    "silhouette": 0.605
+  }
+}
