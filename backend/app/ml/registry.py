@@ -178,6 +178,39 @@ SPECS = {
                      "Jour": (L("Weekday (0 = Monday)", "Jour de semaine (0 = lundi)"), "int"), "Mois": (L("Month", "Mois"), "int"),
                      "Partie": (L("Part of the day (0 morning, 1 midday, 2 afternoon)", "Partie de la journée (0 matin, 1 midi, 2 après-midi)"), "int")},
     },
+    # ---- customer late payment: the three models of the zip "Projet_ML_Parapharmacie", run as delivered on an invoice the user describes (see custmodels.py)
+    "late_payment": {
+        "engine": "customers", "page": "customers", "task": "classification", "view": "late", "record": "simulation", "unit": L("days late", "jours de retard"),
+        "title": L("Will this invoice be paid late?", "Cette facture sera-t-elle payée en retard ?"),
+        "summary": L("You describe an invoice and its customer (amount, payment terms, credit, past delays). Three models answer: late or on time, about how many days late, "
+                     "and small or big delay.",
+                     "Vous décrivez une facture et son client (montant, délai de paiement, crédit, retards passés). Trois modèles répondent : en retard ou à temps, environ combien de jours de retard, "
+                     "et petit ou grand retard."),
+        "use": L("Use it to simulate an invoice before giving credit: fill in the values, or start from the usual values, then run.",
+                 "Sert à simuler une facture avant d'accorder un crédit : saisissez les valeurs, ou partez des valeurs habituelles, puis lancez."),
+        "caution": L("This is a simulator. The models were trained on a separate file of 632 invoices to pharmacies, clinics, medical practices, beauty institutes and wholesalers, "
+                     "not on this platform's SQL Server data, which does not hold these columns (due date, credit limit, order channel, history of delays). Nothing is read from SQL Server "
+                     "and no customer of the database is scored. Tested on 127 invoices only. Small delays (1 to 15 days) are the hardest to recognise. "
+                     "The late-or-not model's percentage is a risk score, not an exact probability.",
+                     "C'est un simulateur. Les modèles ont été entraînés sur un fichier séparé de 632 factures à des pharmacies, cliniques, cabinets médicaux, instituts de beauté et grossistes, "
+                     "pas sur les données SQL Server de cette plateforme, qui ne contiennent pas ces colonnes (échéance, plafond de crédit, canal de commande, historique des retards). Rien n'est lu dans SQL Server "
+                     "et aucun client de la base n'est noté. Testés sur 127 factures seulement. Les petits retards (1 à 15 jours) sont les plus difficiles à reconnaître. "
+                     "Le pourcentage du modèle « en retard ou non » est un score de risque, pas une probabilité exacte."),
+        "features": {
+            "customer_type": (L("Type of customer", "Type de client"), "text"), "product_category": (L("Product category", "Catégorie de produits"), "text"),
+            "invoice_amount": (L("Invoice amount", "Montant de la facture"), "number"), "discount_percent": (L("Discount (%)", "Remise (%)"), "number"),
+            "payment_term_days": (L("Days allowed to pay", "Délai de paiement accordé (jours)"), "int"), "invoice_month": (L("Month of the invoice", "Mois de la facture"), "int"),
+            "payment_method": (L("Payment method", "Mode de paiement"), "text"), "order_channel": (L("How the order was placed", "Canal de commande"), "text"),
+            "is_paperless": (L("Paperless invoice", "Facture sans papier"), "int"),
+            "customer_tenure_months": (L("Customer for how many months", "Ancienneté du client (mois)"), "int"),
+            "credit_limit": (L("Credit limit of the customer", "Plafond de crédit du client"), "number"),
+            "credit_utilization_ratio": (L("Share of the credit limit already used (0.5 = half)", "Part du plafond de crédit déjà utilisée (0,5 = la moitié)"), "number"),
+            "prev_invoices_count": (L("Earlier invoices of this customer", "Factures précédentes de ce client"), "int"),
+            "prev_late_count": (L("Earlier invoices paid late", "Factures précédentes payées en retard"), "int"),
+            "prev_recent3_late_rate": (L("Late among the last 3 invoices", "En retard parmi les 3 dernières factures"), "number"),
+            "prev_avg_days_late": (L("Average days late on earlier invoices", "Retard moyen des factures précédentes (jours)"), "number"),
+            "prev_last_days_late": (L("Days late on the last invoice", "Retard de la dernière facture (jours)"), "int")},
+    },
 }
 
 # business areas waiting for their model: shown on the page as a reserved place, never as a fake prediction
@@ -225,6 +258,9 @@ def _engine(key: str):
     if name == "payments":
         from . import paymodels
         return paymodels
+    if name == "customers":
+        from . import custmodels
+        return custmodels
     return None
 
 

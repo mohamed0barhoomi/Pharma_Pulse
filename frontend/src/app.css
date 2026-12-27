@@ -476,3 +476,10 @@ body.rafi-moving, body.rafi-moving * { -webkit-user-select: none !important; use
 .ml-items button:active { background: var(--ai-bg); }
 /* touch screens: no waiting for a possible double tap */
 a, button, input, select, textarea, label, [role="button"] { touch-action: manipulation; }
+
+/* simulator form (customer late payment): the inputs in a compact grid, with lists to choose from */
+.ml-stack { display: contents; } .ml-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ml-form .ml-need { padding: 8px 10px; } .ml-form .ml-need-row { margin: 5px 0 0; } .ml-form .ml-need label { font-size: 12px; align-items: flex-start; } .ml-form .ml-need input, .ml-need select { min-width: 0; width: 100%; }
+.ml-need select { flex: 1; border: 1px solid var(--ai-stroke); border-radius: 10px; padding: 6px 9px; background: var(--glass-2); color: inherit; font: inherit; } .ml-need select:focus { outline: 0; box-shadow: 0 0 0 3px var(--ai-bg); border-color: var(--violet); }
+.hint.sim { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 720px) { .ml-form { grid-template-columns: 1fr; } }

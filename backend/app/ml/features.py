@@ -12,7 +12,7 @@ from .. import db
 from ..bi.labels import L, both, num, pct
 from ..config import settings
 from ..store import store
-from . import categories, paymodels, pricing, registry
+from . import categories, custmodels, paymodels, pricing, registry
 
 G = settings.db_staging
 SQL_SOURCE = L("SQL Server", "SQL Server")
@@ -25,6 +25,8 @@ def records(key: str, search: str = "", parent: str = "", limit: int = 40) -> di
         return pricing.records(key, search, parent, limit)
     if key in paymodels.KEYS:
         return paymodels.records(key, search, parent, limit)
+    if key in custmodels.KEYS:
+        return custmodels.records(key, search, parent, limit)
     if key == "category":
         lines = store.model().purchase_lines()
         if not parent:
@@ -62,6 +64,8 @@ def features(key: str, record: str) -> dict:
         return pricing.features(key, record)
     if key in paymodels.KEYS:
         return paymodels.features(key, record)
+    if key in custmodels.KEYS:
+        return custmodels.features(key, record)
     spec = registry.SPECS[key]
     order = registry.load(key)["meta"]["features"]
     if key == "category":
@@ -134,6 +138,8 @@ def run(key: str, record: str | None, overrides: dict | None) -> dict:
         return pricing.run(key, record, overrides)
     if key in paymodels.KEYS:
         return paymodels.run(key, record, overrides)
+    if key in custmodels.KEYS:
+        return custmodels.run(key, record, overrides)
     values, context, sources = {}, {}, {}
     if record:
         got = features(key, record)

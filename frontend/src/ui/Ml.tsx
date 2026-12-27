@@ -82,6 +82,19 @@ function Result({ m, r }: { m: any; r: any }) {
                 <b>{fmt(g.mean_amount, "money2", lang)} · {fmt(g.size, "int", lang)}</b></div>))}
           </div>
         </>
+      ) : r.view === "late" ? (
+        <>
+          <div className="ml-big">{tx(r.prediction_label)}<small>{fmt(r.details.late_probability, "pct0", lang)} {t("ml_risk")}</small></div>
+          <span className={`ml-verdict ${r.details.late ? "down" : "keep"}`}>{r.details.late ? <AlertTriangle size={15} /> : <CheckCircle2 size={15} />}{tx(r.details.level_label)}</span>
+          <div className="ml-feats">
+            <div className="feat"><span>{t("ml_days_late")}</span><b>{fmt(r.details.days_late, "money2", lang).replace(/([.,]\d)\d$/, "$1")} {t("ml_days")}</b></div>
+            <div className="feat"><span>{t("ml_delay_size")}</span><b title={tx(r.details.level_label)}>{tx(r.details.level_label)}</b></div>
+          </div>
+          <div className="bars wide">
+            {r.probabilities.map((p: any) => (
+              <div key={p.label} className="bar-row"><span title={lang === "en" ? p.label_en : p.label}>{lang === "en" ? p.label_en : p.label}</span><div className="bar"><i style={{ width: `${Math.max(1, p.p * 100)}%` }} /></div><b>{fmt(p.p, "pct", lang)}</b></div>))}
+          </div>
+        </>
       ) : r.task === "classification" ? (
         <>
           <div className="ml-big">{r.prediction_label ? tx(r.prediction_label) : r.prediction}<small>{!r.prediction_label && r.details?.class_en && lang === "en" ? `${r.details.class_en} · ` : ""}{fmt(r.confidence, "pct0", lang)} {t("ml_confidence")}</small></div>
@@ -117,7 +130,9 @@ function Result({ m, r }: { m: any; r: any }) {
 function Runner({ m }: { m: any }) {
   const { lang, t, tx, name, tick } = useApp();
   const [supplier, setSupplier] = useState<any>(null);
-  const [rec, setRec] = useState<any>(null);
+  // a simulator has no record to choose: the invoice is described by hand, nothing is read from SQL Server
+  const sim = m.record === "simulation";
+  const [rec, setRec] = useState<any>(sim ? { id: "new", label: "" } : null);
   const [feats, setFeats] = useState<any>(null);
   const [values, setValues] = useState<Record<string, string>>({});
   const [result, setResult] = useState<any>(null);
@@ -160,23 +175,31 @@ function Runner({ m }: { m: any }) {
   const show = (f: any) => (f.value == null ? "—" : typeof f.value === "number" ? fmt(f.value, Number.isInteger(f.value) ? "int" : "price", lang).replace(/([.,]\d*?)0+$/, "$1").replace(/[.,]$/, "") : String(f.value));
   return (
     <div className="ml-run">
-      <button className="crumb" onClick={() => reset(twoStep)}><X size={12} /> {twoStep && m.pick ? `${lab(supplier.label)} · ` : ""}{lab(rec.label)} · {t("ml_change").toLowerCase()}</button>
+      {!sim && <button className="crumb" onClick={() => reset(twoStep)}><X size={12} /> {twoStep && m.pick ? `${lab(supplier.label)} · ` : ""}{lab(rec.label)} · {t("ml_change").toLowerCase()}</button>}
       {!feats && !error && <p className="muted">{t("loading")}</p>}
       {feats && (
         <div className="ml-cols">
           <div>
-            <h5>{t("ml_inputs")} <small>{feats.features.filter((f: any) => f.source === "sql").length} × {t("ml_from_sql")}{missing.some((f) => f.source === "missing") && ` · ${missing.filter((f) => f.source === "missing").length} × ${t("ml_to_fill").toLowerCase()}`}</small></h5>
+            {sim && <p className="hint sim"><PencilLine size={12} /> {t("ml_sim_note")} <button className="chip" onClick={() => { setValues(Object.fromEntries(missing.map((f) => [f.name, values[f.name] || String(f.suggestion?.value ?? "")]))); setResult(null); }}>{t("ml_fill_usual")}</button></p>}
+            <h5>{t("ml_inputs")} <small>{!sim && <>{feats.features.filter((f: any) => f.source === "sql").length} × {t("ml_from_sql")}</>}{missing.some((f) => f.source === "missing") && `${sim ? "" : " · "}${missing.filter((f) => f.source === "missing").length} × ${t("ml_to_fill").toLowerCase()}`}</small></h5>
+            <div className={sim ? "ml-form" : "ml-stack"}>
             {missing.map((f) => (
               <div key={f.name} className={`ml-need ${f.source === "missing" ? "" : "soft"}`}>
                 <label htmlFor={`${m.key}-${f.name}`}>{f.editable ? <Database size={13} /> : <PencilLine size={13} />} {tx(f.label)}</label>
                 <div className="ml-need-row">
-                  <input id={`${m.key}-${f.name}`} type={f.type === "date" ? "date" : f.type === "datetime" ? "datetime-local" : f.type === "text" ? "text" : "number"} step="any"
-                    value={shown(f)} placeholder={f.optional ? t("ml_optional") : undefined} onChange={(e) => { setValues({ ...values, [f.name]: e.target.value }); setResult(null); }} />
-                  {f.suggestion && <button className="chip" onClick={() => { setValues({ ...values, [f.name]: String(f.suggestion.value) }); setResult(null); }}>{t("ml_use_suggestion")} {f.suggestion.value}</button>}
+                  {f.choices ? (
+                    <select id={`${m.key}-${f.name}`} value={shown(f)} onChange={(e) => { setValues({ ...values, [f.name]: e.target.value }); setResult(null); }}>
+                      <option value="">—</option>
+                      {f.choices.map((c: any) => <option key={c.value} value={c.value}>{tx(c.label)}</option>)}
+                    </select>
+                  ) : <input id={`${m.key}-${f.name}`} type={f.type === "date" ? "date" : f.type === "datetime" ? "datetime-local" : f.type === "text" ? "text" : "number"} step="any"
+                    value={shown(f)} placeholder={f.optional ? t("ml_optional") : undefined} onChange={(e) => { setValues({ ...values, [f.name]: e.target.value }); setResult(null); }} />}
+                  {f.suggestion && !sim && <button className="chip" onClick={() => { setValues({ ...values, [f.name]: String(f.suggestion.value) }); setResult(null); }}>{t("ml_use_suggestion")} {f.suggestion.value}</button>}
                 </div>
-                <p className="hint">{tx(f.note)}{f.suggestion && ` (${tx(f.suggestion.from)})`}</p>
+                {!sim && <p className="hint">{f.note && tx(f.note)}{f.suggestion && ` (${tx(f.suggestion.from)})`}</p>}
               </div>
             ))}
+            </div>
             <div className="ml-feats">
               {(all ? fromSql : fromSql.slice(0, 8)).map((f) => <div key={f.name} className="feat"><span>{tx(f.label)}</span><b title={String(f.value)}>{show(f)}</b></div>)}
             </div>
@@ -215,7 +238,7 @@ function ModelCard({ m }: { m: any }) {
           They are still sent by the server (m.metrics, m.caution): Rafik uses them to answer "how reliable is it?", and the README lists them. */}
       <p className="ml-sum">{tx(m.summary)}</p>
       {open ? <Runner m={m} /> : null}
-      <button className={`btn ${open ? "" : "primary"}`} onClick={() => setOpen(!open)}>{open ? t("ml_close") : <><Play size={15} /> {t("ml_open")}</>}</button>
+      <button className={`btn ${open ? "" : "primary"}`} onClick={() => setOpen(!open)}>{open ? t("ml_close") : <><Play size={15} /> {t(m.record === "simulation" ? "ml_simulate" : "ml_open")}</>}</button>
     </section>
   );
 }
@@ -234,7 +257,7 @@ export default function Ml({ page }: { page: string }) {
   if (!models?.length) return null;
   return (
     <section className="ml">
-      <div className="ml-head"><span className="ml-mark"><BrainCircuit size={18} /></span><div><h2>{t("ml_title")}</h2><p>{t("ml_sub")}</p></div></div>
+      <div className="ml-head"><span className="ml-mark"><BrainCircuit size={18} /></span><div><h2>{t("ml_title")}</h2><p>{t(models.some((m) => m.status === "ready" && m.record !== "simulation") || !models.some((m) => m.status === "ready") ? "ml_sub" : "ml_sub_sim")}</p></div></div>
       <div className="grid">
         {models.map((m) => m.status === "ready" ? <ModelCard key={m.key} m={m} /> : (
           <section key={m.key} className="card ml-reserved span-6">

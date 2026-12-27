@@ -230,6 +230,14 @@ Limits, told by Rafik (not corrected, as agreed; they were also shown on the car
 - File names: the zip's folder names are too long for Windows inside a deep folder, so each `pipeline_complet.joblib` is stored under a short name
   (`backend/models/paiement/1_tranche.joblib` …). The files are byte-for-byte the delivered ones (a test compares them with `livraison.zip`, the zip itself, kept beside them).
 
+### Customer late payment: the three models of the zip `Projet_ML_Parapharmacie` (Customers page, simulator)
+
+One card, "Will this invoice be paid late?", runs three XGBoost models on the same invoice: late or on time, about how many days late, and small delay (1 to 15 days) or big delay. The model files in `backend/models/clients` are the delivered ones, unchanged; the whole delivery is kept beside them in `livraison.zip`.
+
+**It is a simulator, not linked to SQL Server.** The models were trained on a separate file of 632 invoices (`parapharmacie_paiements_2_dd.csv`) with columns the data warehouses do not hold: due date, credit limit, order channel, the customer's history of delays. So nothing is read from the database and nothing is guessed: you describe the invoice (17 values, with lists to choose from, or "Start from the usual values", which are the values the models themselves use for an empty cell), and the models answer. The share of earlier invoices paid late is computed from the two counts you type, as in the training file.
+
+Scores on the lab's test set of 127 invoices, computed again by `tests/test_customer_models.py`: days late R² 0.932 (average error 3.1 days); late or not, accuracy 0.874; delay level, accuracy 0.811. Small delays are the hardest to recognise. The percentage shown is a risk score, not an exact probability. A value outside what the models saw in training gives a warning. The Customers page keeps a free place for a future model trained on the platform's own data.
+
 ## Speed (work of 23 December 2026)
 
 Measured in a real browser on a test copy, before and after. Nothing in the look was replaced; no figure, visual, model or Rafik feature was removed.

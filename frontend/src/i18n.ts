@@ -27,6 +27,10 @@ const S: Record<string, [string, string]> = {
   molecule_sub: ["Each atom is a product family, sized by its share of revenue. Click one to open its sales.", "Chaque atome est une famille de produits, dimensionnée selon sa part du CA. Cliquez pour ouvrir ses ventes."],
   // ML
   ml_title: ["Predictive intelligence", "Intelligence prédictive"], ml_sub: ["Trained models, run on live SQL Server data", "Modèles entraînés, exécutés sur les données SQL Server en direct"],
+  ml_sub_sim: ["Trained models, run on values you type (not linked to SQL Server)", "Modèles entraînés, exécutés sur les valeurs que vous saisissez (sans lien avec SQL Server)"],
+  ml_simulate: ["Simulate an invoice", "Simuler une facture"], ml_fill_usual: ["Start from the usual values", "Partir des valeurs habituelles"],
+  ml_sim_note: ["Simulation: describe an invoice. Nothing is read from SQL Server.", "Simulation : décrivez une facture. Rien n'est lu dans SQL Server."],
+  ml_risk: ["risk of delay", "de risque de retard"], ml_days_late: ["Expected delay", "Retard prévu"], ml_delay_size: ["Size of the delay", "Taille du retard"],
   ml_reserved: ["Place reserved for a model", "Emplacement réservé à un modèle"],
   ml_reserved_text: ["A trained model will be added here when it is delivered. Until then nothing is predicted: no figure is invented.", "Un modèle entraîné sera ajouté ici à sa livraison. D'ici là, rien n'est prédit : aucun chiffre n'est inventé."],
   ml_run: ["Run the model", "Lancer le modèle"], ml_running: ["Running…", "Exécution…"], ml_open: ["Try on a real record", "Essayer sur un enregistrement réel"], ml_close: ["Close", "Fermer"],
@@ -89,7 +93,7 @@ const S: Record<string, [string, string]> = {
   rafi_setup_title: ["Rafik is waiting for its key", "Rafik attend sa clé"],
   rafi_setup_text: ["Open the .env file in the project folder and paste your Claude API key after ANTHROPIC_API_KEY=. Save the file: Rafik starts working immediately, no restart needed.", "Ouvrez le fichier .env du dossier du projet et collez votre clé API Claude après ANTHROPIC_API_KEY=. Enregistrez : Rafik fonctionne aussitôt, sans redémarrage."],
   rafi_pointing: ["About", "À propos de"], rafi_did: ["On your screen", "Sur votre écran"], rafi_error: ["Rafik could not answer.", "Rafik n'a pas pu répondre."],
-  rafi_disclaimer: ["Figures come from your SQL Server data. Explanations of causes are marked as hypotheses.", "Les chiffres viennent de vos données SQL Server. Les explications de causes sont signalées comme hypothèses."],
+  rafi_disclaimer: ["Figures come from your SQL Server data, or from a simulation when Rafik says so. Explanations of causes are marked as hypotheses.", "Les chiffres viennent de vos données SQL Server, ou d'une simulation quand Rafik le précise. Les explications de causes sont signalées comme hypothèses."],
   act_navigate: ["Opened page", "Page ouverte"], act_highlight: ["Highlighted chart", "Graphique mis en évidence"], act_set_filters: ["Applied filters", "Filtres appliqués"],
   act_clear_filters: ["Cleared filters", "Filtres effacés"], act_open_model: ["Opened model", "Modèle ouvert"],
   // sign-in

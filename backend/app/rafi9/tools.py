@@ -46,7 +46,7 @@ def _tool(name, description, properties=None, required=()):
 
 
 PAGE = {"type": "string", "enum": PAGE_IDS, "description": "Dashboard page id"}
-MODEL = {"type": "string", "description": "Model key from list_models, e.g. 'category', 'payment_days', 'price_reco', 'profitability', 'margin_segment', 'busy_slot', 'payment_type', 'daily_collections' or 'collection_level'"}
+MODEL = {"type": "string", "description": "Model key from list_models, e.g. 'category', 'payment_days', 'price_reco', 'profitability', 'margin_segment', 'busy_slot', 'payment_type', 'daily_collections', 'collection_level' or 'late_payment'"}
 TOOLS = [
     _tool("get_page", "Headline, KPI cards (value, status, definition) and the list of charts of one dashboard page, computed live from SQL Server under the "
           "given filters. Start here for any question about what a page shows or about a KPI.", {"page": PAGE, "filters": FILTERS}, ["page"]),
@@ -79,7 +79,7 @@ TOOLS = [
           "lines. payment_days: supplier invoices (search by invoice number or supplier name). price_reco and margin_segment: catalogue products (search by "
           "product name, brand or family). profitability: sold products (search by product name). busy_slot and collection_level: days (search by date, e.g. '2025-04' or '29/04/2025'), then (with "
           "parent = the day id) that day's 2-hour slots or parts of the day. daily_collections: days. payment_type: customer payments (search by document number, "
-          "e.g. 'VC0002/24', or payment id). A day marked forecast has no payment recorded yet. Returns the record ids for prepare_prediction / run_prediction.",
+          "e.g. 'VC0002/24', or payment id). late_payment: a simulator with one record, 'new' (an invoice the user describes; nothing comes from SQL Server). A day marked forecast has no payment recorded yet. Returns the record ids for prepare_prediction / run_prediction.",
           {"model": MODEL, "search": {"type": "string"}, "parent": {"type": "string", "description": "Supplier name, or day id (YYYY-MM-DD), to list its records"}}, ["model"]),
     _tool("prepare_prediction", "Fetch every input feature of a record from SQL Server and report which ones are missing. Call it before run_prediction; "
           "ask the user only for the MISSING features. OPTIONAL features may stay empty; EDITABLE ones come from SQL Server and the user may correct them.", {"model": MODEL, "record": {"type": "string", "description": "Record id from find_records"}}, ["model", "record"]),
@@ -98,7 +98,7 @@ LABELS = {
     "query_data": ("Analysing live data", "Analyse des données en direct"), "compare_periods": ("Comparing periods", "Comparaison des périodes"),
     "get_alerts": ("Checking alerts", "Vérification des alertes"), "lookup_entity": ("Looking up the record", "Recherche de la fiche"),
     "list_models": ("Listing the ML models", "Liste des modèles ML"), "describe_model": ("Reading the model card", "Lecture de la fiche du modèle"),
-    "find_records": ("Searching records", "Recherche des enregistrements"), "prepare_prediction": ("Fetching model inputs from SQL Server", "Récupération des entrées du modèle dans SQL Server"),
+    "find_records": ("Searching records", "Recherche des enregistrements"), "prepare_prediction": ("Preparing the model inputs", "Préparation des entrées du modèle"),
     "run_prediction": ("Running the ML model", "Exécution du modèle ML"), "ui_action": ("Updating your screen", "Mise à jour de l'écran"),
     "get_sync_status": ("Checking the SQL Server link", "Vérification du lien SQL Server"),
 }
