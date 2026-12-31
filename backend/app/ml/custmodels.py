@@ -4,9 +4,9 @@ The lab trained three XGBoost pipelines on the same 18 columns of parapharmacie_
 clinics, wholesalers...): days late (regression), late or not (binary) and on time / small delay / big delay (3 classes).
 The whole delivery is kept in backend/models/clients/livraison.zip. Nothing here re-trains, re-tunes or corrects a model.
 
-SQL Server does not hold these columns (no due date, credit limit, order channel, customer history of delays...), so this module
+your data does not hold these columns (no due date, credit limit, order channel, customer history of delays...), so this module
 reads nothing from the database and guesses nothing: the user describes an invoice, and the three saved pipelines answer.
-One card runs the three models on the same invoice. tests/test_customer_models.py checks the answers against the examples
+Three cards, one per question; each shows the answer of its own model for the invoice described. tests/test_customer_models.py checks the answers against the examples
 delivered with the models.
 """
 import math
@@ -21,7 +21,8 @@ from ..config import settings
 from . import registry, xgb_compat
 
 DIR = settings.models_dir / "clients"
-KEYS = ("late_payment",)
+KEYS = ("late_or_not", "days_late", "delay_level")          # one card per question, each runs its own delivered model
+WHICH = {"late_or_not": "late", "days_late": "days", "delay_level": "level"}
 FILE = {"days": "xgb_regression.joblib", "late": "xgb_binaire.joblib", "level": "xgb_multiclasse.joblib"}
 RECORD = "new"                                     # the only "record": an invoice the user describes
 
@@ -48,7 +49,7 @@ MONTHS = [L("January", "Janvier"), L("February", "Février"), L("March", "Mars")
           L("July", "Juillet"), L("August", "Août"), L("September", "Septembre"), L("October", "Octobre"), L("November", "Novembre"), L("December", "Décembre")]
 RECENT = {0.0: L("None of the last 3", "Aucune des 3 dernières"), 0.333: L("1 of the last 3", "1 des 3 dernières"),
           0.667: L("2 of the last 3", "2 des 3 dernières"), 1.0: L("All of the last 3", "Les 3 dernières")}
-TYPICAL = L("usual value in the invoices the model learned from", "valeur habituelle dans les factures que le modèle a apprises")
+TYPICAL = L("usual value in the invoices the system learned from", "valeur habituelle dans les factures que le système a apprises")
 
 
 def installed() -> bool:
@@ -103,16 +104,16 @@ def describe(key: str) -> dict:
     spec = registry.SPECS[key]
     feats = [{"name": f, "label": lab, "type": kind, "encoded": f in TEXT} for f, (lab, kind) in spec["features"].items()]
     return {"key": key, "page": spec["page"], "task": spec["task"], "view": spec["view"], "title": spec["title"], "summary": spec["summary"], "use": spec["use"],
-            "caution": spec.get("caution"), "record": spec["record"], "unit": spec.get("unit"), "algorithm": "XGBoost × 3", "metrics": METRICS,
-            "classes": [LEVEL[c]["fr"] for c in sorted(LEVEL)], "features": feats, "n_train": N_TRAIN, "n_test": N_TEST,
+            "caution": spec.get("caution"), "record": spec["record"], "unit": spec.get("unit"), "algorithm": "XGBoost", "metrics": METRICS[key],
+            "classes": [] if key == "days_late" else [(LATE if key == "late_or_not" else LEVEL)[c]["fr"] for c in sorted(LEVEL if key == "delay_level" else LATE)], "features": feats, "n_train": N_TRAIN, "n_test": N_TEST,
             "notebook": "Projet_ML_Parapharmacie/Projet_ML_Parapharmacie.ipynb", "training_file": "parapharmacie_paiements_2_dd.csv",
-            "built": {"scikit-learn": pipe("days").__getstate__().get("_sklearn_version")}, "status": "ready"}
+            "built": {"scikit-learn": pipe(WHICH[key]).__getstate__().get("_sklearn_version")}, "status": "ready"}
 
 
 def records(key: str, search: str = "", parent: str = "", limit: int = 40) -> dict:
     """There is no record to pick: the invoice is described by the user."""
     return {"level": "simulation", "total": 1, "items": [{"id": RECORD, "label": L("An invoice you describe", "Une facture que vous décrivez"),
-                                                         "meta": {"note": L("nothing is read from SQL Server", "rien n'est lu dans SQL Server")}}]}
+                                                         "meta": {"note": L("nothing is read from your data", "rien n'est lu dans vos données")}}]}
 
 
 def features(key: str, record: str) -> dict:
@@ -124,7 +125,7 @@ def features(key: str, record: str) -> dict:
             v = min(RECENT, key=lambda k: abs(k - v))
         shown = v if name in TEXT else int(round(v)) if name in WHOLE else round(float(v), 3)
         lo_hi = SEEN.get(name)
-        note = L(f"The model saw values from {lo_hi[0]:g} to {lo_hi[1]:g}.", f"Le modèle a vu des valeurs de {lo_hi[0]:g} à {lo_hi[1]:g}.") if lo_hi else None
+        note = L(f"The system has seen values from {lo_hi[0]:g} to {lo_hi[1]:g}.", f"Le système a vu des valeurs de {lo_hi[0]:g} à {lo_hi[1]:g}.") if lo_hi else None
         f = {"name": name, "label": lab, "type": kind, "value": None, "source": "missing", "note": note,
              "suggestion": {"value": f"{shown:g}" if isinstance(shown, float) else str(shown), "from": TYPICAL}}
         if _choices(name):
@@ -149,17 +150,17 @@ def _number(name, value, whole=False, low=None, high=None):
 def predict(key: str, values: dict) -> dict:
     """Gives the three saved pipelines one row with exactly the 18 columns they were trained on, and returns what they answer."""
     if key not in KEYS or not installed():
-        raise registry.ModelError(L("This model is not installed yet.", "Ce modèle n'est pas encore installé."))
+        raise registry.ModelError(L("This forecast is not available yet.", "Cette prévision n'est pas encore disponible."))
     spec = registry.SPECS[key]
     missing = [f for f in spec["features"] if values.get(f) is None or str(values.get(f)).strip() == ""]
     if missing:
-        raise registry.ModelError(L("Missing inputs: " + ", ".join(missing), "Entrées manquantes : " + ", ".join(missing)), missing)
+        raise registry.ModelError(L("Missing information: " + ", ".join(missing), "Informations manquantes : " + ", ".join(missing)), missing)
     cats, used, notes = categories(), {}, []
     for f in spec["features"]:
         if f in TEXT:
             used[f] = str(values[f]).strip()
             if used[f] not in cats[f]:
-                raise registry.ModelError(L(f"{f}: the model only knows {', '.join(cats[f])}.", f"{f} : le modèle ne connaît que {', '.join(cats[f])}."), [f])
+                raise registry.ModelError(L(f"{f}: the system only knows {', '.join(cats[f])}.", f"{f} : le système ne connaît que {', '.join(cats[f])}."), [f])
         elif f == "invoice_month":
             used[f] = _number(f, values[f], whole=True, low=1, high=12)
         elif f == "is_paperless":
@@ -179,8 +180,8 @@ def predict(key: str, values: dict) -> dict:
     outside = [f for f, (lo, hi) in SEEN.items() if not lo <= used[f] <= hi]
     if outside:
         labels = lambda g: ", ".join(spec["features"][f][0][g] for f in outside)
-        notes.append(L(f"Outside what the model saw in training: {labels('en')}. The answer is less reliable.",
-                       f"En dehors de ce que le modèle a vu à l'entraînement : {labels('fr')}. La réponse est moins fiable."))
+        notes.append(L(f"Outside what the system has seen before: {labels('en')}. The answer is less reliable.",
+                       f"En dehors de ce que le système a déjà vu : {labels('fr')}. La réponse est moins fiable."))
 
     days_raw = float(pipe("days").predict(X)[0])
     p_late = float(pipe("late").predict_proba(X)[0][list(pipe("late").classes_).index(1)])
@@ -191,18 +192,24 @@ def predict(key: str, values: dict) -> dict:
     level = int(lv.predict(X)[0])
     days = max(0.0, round(days_raw, 1))                                    # the lab reads a negative answer as "no delay"
     if (late == 0) != (level == 0):
-        notes.append(L("The models do not fully agree on this invoice (one says on time, another says late): treat it as a borderline case.",
-                       "Les modèles ne sont pas tout à fait d'accord sur cette facture (l'un dit à temps, l'autre en retard) : c'est un cas limite."))
-    return {"key": key, "task": spec["task"], "view": spec["view"], "inputs": row, "warnings": [], "notes": notes,
-            "prediction": LATE[late]["fr"], "prediction_label": LATE[late], "confidence": p_late if late else 1 - p_late,
-            "probabilities": [{"label": LEVEL[c]["fr"], "label_en": LEVEL[c]["en"], "p": float(proba[where[c]])} for c in sorted(where)],
+        notes.append(L("The forecasts of the three cards do not fully agree on this invoice (one says on time, another says late): treat it as a borderline case.",
+                       "Les prévisions des trois cartes ne sont pas tout à fait d'accord sur cette facture (l'une dit à temps, l'autre en retard) : c'est un cas limite."))
+    if key == "days_late":
+        own = {"prediction": days}
+    elif key == "late_or_not":
+        own = {"prediction": LATE[late]["fr"], "prediction_label": LATE[late], "confidence": p_late if late else 1 - p_late,
+               "probabilities": [{"label": LATE[c]["fr"], "label_en": LATE[c]["en"], "p": p_late if c else 1 - p_late} for c in (0, 1)]}
+    else:
+        own = {"prediction": LEVEL[level]["fr"], "prediction_label": LEVEL[level], "confidence": float(proba[where[level]]),
+               "probabilities": [{"label": LEVEL[c]["fr"], "label_en": LEVEL[c]["en"], "p": float(proba[where[c]])} for c in sorted(where)]}
+    return {"key": key, "task": spec["task"], "view": spec["view"], "inputs": row, "warnings": [], "notes": notes, **own,
             "details": {"late": bool(late), "late_probability": p_late, "days_late": days, "days_late_raw": days_raw, "level": level, "level_label": LEVEL[level],
                         "class_en": LATE[late]["en"], "small_delay_until_days": SMALL_UNTIL},
-            "algorithm": "XGBoost × 3", "metrics": METRICS}
+            "algorithm": "XGBoost", "metrics": METRICS[key]}
 
 
 def run(key: str, record: str | None, overrides: dict | None) -> dict:
-    """Only what the user typed goes to the models: there is nothing to read in SQL Server for them."""
+    """Only what the user typed goes to the models: there is nothing to read in your data for them."""
     feats = registry.SPECS[key]["features"]
     values = {k: v for k, v in (overrides or {}).items() if k in feats and v not in (None, "")}
     res = predict(key, values)
@@ -218,14 +225,16 @@ def explain(key: str, res: dict) -> dict:
     def text(g):
         late, days = d["late"], num(d["days_late"], g, 1)
         if g == "en":
-            s = (f"For this invoice the models say: {'late' if late else 'on time'} ({pct(d['late_probability'], g, 0)} risk of delay), about {days} day(s) late, "
-                 f"in the group “{d['level_label']['en']}”. ")
+            s = {"late_or_not": f"For this invoice the system says: {'late' if late else 'on time'}, with {pct(d['late_probability'], g, 0)} risk of delay. ",
+                 "days_late": f"For this invoice the system estimates about {days} day(s) of delay after the due date. ",
+                 "delay_level": f"For this invoice the system says: “{d['level_label']['en']}”. "}[key]
             s += (f"The customer had {num(used['prev_invoices_count'], g, 0)} earlier invoice(s), {num(used['prev_late_count'], g, 0)} of them paid late; "
-                  f"the last one was {num(used['prev_last_days_late'], g, 0)} day(s) late. Past delays are what these models look at most. ")
-            return s + "This is a simulation on values you typed: the models were trained on another file of invoices, not on your SQL Server data."
-        s = (f"Pour cette facture, les modèles disent : {'en retard' if late else 'à temps'} ({pct(d['late_probability'], g, 0)} de risque de retard), environ {days} jour(s) de retard, "
-             f"dans le groupe « {d['level_label']['fr']} ». ")
+                  f"the last one was {num(used['prev_last_days_late'], g, 0)} day(s) late. Past delays are what the system looks at most. ")
+            return s + "This is a simulation on values you typed: the system learned from a separate set of invoices, not from your own data."
+        s = {"late_or_not": f"Pour cette facture, le système dit : {'en retard' if late else 'à temps'}, avec {pct(d['late_probability'], g, 0)} de risque de retard. ",
+             "days_late": f"Pour cette facture, le système estime environ {days} jour(s) de retard après l'échéance. ",
+             "delay_level": f"Pour cette facture, le système dit : « {d['level_label']['fr']} ». "}[key]
         s += (f"Le client avait {num(used['prev_invoices_count'], g, 0)} facture(s) précédente(s), dont {num(used['prev_late_count'], g, 0)} payée(s) en retard ; "
-              f"la dernière avait {num(used['prev_last_days_late'], g, 0)} jour(s) de retard. Les retards passés sont ce que ces modèles regardent le plus. ")
-        return s + "C'est une simulation sur des valeurs que vous avez saisies : les modèles ont été entraînés sur un autre fichier de factures, pas sur vos données SQL Server."
+              f"la dernière avait {num(used['prev_last_days_late'], g, 0)} jour(s) de retard. Les retards passés sont ce que le système regarde le plus. ")
+        return s + "C'est une simulation sur des valeurs que vous avez saisies : le système a appris sur un autre ensemble de factures, pas sur vos propres données."
     return both(text)

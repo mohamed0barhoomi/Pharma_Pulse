@@ -78,14 +78,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
           });
           const id = Date.now();
           const l = langRef.current;
-          setToasts((ts) => [...ts.slice(-2), { id, title: ui(l, "updated_toast"), text: (e.tables as string[]).map((x) => x.split(".").pop()).join(", ") + " · " + ui(l, "updated_pages").toLowerCase() }]);
+          setToasts((ts) => [...ts.slice(-2), { id, title: ui(l, "updated_toast"), text: ui(l, "updated_pages") }]);
           setTimeout(() => setToasts((ts) => ts.filter((x) => x.id !== id)), 6000);
         } else if (e.type === "status" || e.type === "ping") {
           sawVersion(e.version);
           setSync((s) => {
             const back = s.state === "offline" && e.state === "live";
             if (back) forgetAll();
-            if (back) setTick((t) => Object.fromEntries(Object.keys({ ...t, overview: 0, sales: 0, payments: 0, suppliers: 0, pricing: 0, cash: 0, customers: 0, admin: 0 }).map((k) => [k, (t[k] || 0) + 1])));
+            if (back) setTick((t) => Object.fromEntries(Object.keys({ ...t, overview: 0, sales: 0, payments: 0, suppliers: 0, pricing: 0, cash: 0, customers: 0, stock: 0, admin: 0 }).map((k) => [k, (t[k] || 0) + 1])));
             return { ...s, state: e.state, version: e.version ?? s.version, lastCheck: e.last_check ?? s.lastCheck, lastChange: e.last_change ?? s.lastChange, error: e.error };
           });
         }

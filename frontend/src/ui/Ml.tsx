@@ -45,7 +45,7 @@ function Result({ m, r }: { m: any; r: any }) {
   const terms = 30;
   return (
     <div className="ml-result">
-      <span className="eyebrow"><CheckCircle2 size={13} /> {t("ml_real")} · {r.algorithm}</span>
+      <span className="eyebrow"><CheckCircle2 size={13} /> {t("ml_real")}</span>
       {r.view === "price" ? (
         <>
           <div className="ml-big">{fmt(r.prediction, "price", lang)} <small>{tx(m.unit)} · {t("ml_advised")}</small></div>
@@ -82,14 +82,11 @@ function Result({ m, r }: { m: any; r: any }) {
                 <b>{fmt(g.mean_amount, "money2", lang)} · {fmt(g.size, "int", lang)}</b></div>))}
           </div>
         </>
-      ) : r.view === "late" ? (
+      ) : r.view === "late_days" ? (
+        <div className="ml-big">{fmt(r.prediction, "money2", lang).replace(/([.,]\d)\d$/, "$1")} <small>{tx(m.unit)}</small></div>
+      ) : r.view === "late_flag" || r.view === "late_level" ? (
         <>
-          <div className="ml-big">{tx(r.prediction_label)}<small>{fmt(r.details.late_probability, "pct0", lang)} {t("ml_risk")}</small></div>
-          <span className={`ml-verdict ${r.details.late ? "down" : "keep"}`}>{r.details.late ? <AlertTriangle size={15} /> : <CheckCircle2 size={15} />}{tx(r.details.level_label)}</span>
-          <div className="ml-feats">
-            <div className="feat"><span>{t("ml_days_late")}</span><b>{fmt(r.details.days_late, "money2", lang).replace(/([.,]\d)\d$/, "$1")} {t("ml_days")}</b></div>
-            <div className="feat"><span>{t("ml_delay_size")}</span><b title={tx(r.details.level_label)}>{tx(r.details.level_label)}</b></div>
-          </div>
+          <div className="ml-big">{tx(r.prediction_label)}<small>{r.view === "late_flag" ? <>{fmt(r.details.late_probability, "pct0", lang)} {t("ml_risk")}</> : <>{fmt(r.confidence, "pct0", lang)} {t("ml_confidence")}</>}</small></div>
           <div className="bars wide">
             {r.probabilities.map((p: any) => (
               <div key={p.label} className="bar-row"><span title={lang === "en" ? p.label_en : p.label}>{lang === "en" ? p.label_en : p.label}</span><div className="bar"><i style={{ width: `${Math.max(1, p.p * 100)}%` }} /></div><b>{fmt(p.p, "pct", lang)}</b></div>))}
@@ -227,10 +224,10 @@ function ModelCard({ m }: { m: any }) {
   return (
     <section ref={ref} className={`card ml-card span-${open ? 12 : 6} ${open ? "open" : ""}`} data-model={m.key}>
       <header className="card-head">
-        <div><span className="eyebrow violet"><BrainCircuit size={13} /> {m.task === "classification" ? "Classification" : m.task === "clustering" ? (lang === "fr" ? "Segmentation" : "Clustering") : lang === "fr" ? "Régression" : "Regression"} · {m.algorithm}</span><h3>{tx(m.title)}</h3></div>
+        <div><span className="eyebrow violet"><BrainCircuit size={13} /> {t(m.task === "classification" ? "kind_class" : m.task === "clustering" ? "kind_group" : "kind_estimate")}</span><h3>{tx(m.title)}</h3></div>
         <span className="card-actions">
           <button className="icon-btn ask" title={t("ask_rafi")} aria-label={t("ask_rafi")}
-            onClick={() => askRafi(lang === "fr" ? `Explique-moi le modèle « ${tx(m.title)} » : à quoi sert-il et est-il fiable ?` : `Explain the model "${tx(m.title)}": what is it for and how reliable is it?`)}><Sparkles size={15} /></button>
+            onClick={() => askRafi(lang === "fr" ? `Explique-moi la prévision « ${tx(m.title)} » : à quoi sert-elle et est-elle fiable ?` : `Explain the forecast "${tx(m.title)}": what is it for and how reliable is it?`)}><Sparkles size={15} /></button>
         </span>
       </header>
       {/* The card speaks to the person who decides: what the model does, and a button to try it.

@@ -50,6 +50,7 @@ PAGE_DATASETS = {
     "pricing": {"fact_sales", "dim_product", "dim_document", "stg_pricing"},
     "cash": {"fact_pay", "dim_payment", "dim_mode", "dim_tx", "pay_lines"},
     "customers": {"fact_sales", "fact_pay", "dim_payment", "dim_tx", "dim_document", "dim_user"},
+    "stock": {"dim_stock", "dim_document", "dim_product", "dim_user", "fact_sales", "fact_pay"},
 }
 SHARED = {"dim_date", "dim_company"}
 

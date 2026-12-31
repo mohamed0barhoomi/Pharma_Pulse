@@ -149,28 +149,10 @@ def overview(m: Model, F: dict, raw: dict) -> dict:
     low10 = low.head(TOP)
     wk12 = wk
     best = wk12.loc[wk12.revenue.idxmax()]
-    kpis = [
-        kpi("cust_p1", L("Customers · P1 Critical", "Clients · P1 Critique"), c1, "int", "bad" if c1 else "good", pbi="p0_alerts_004",
-            definition=L("Account customers whose oldest unpaid sale is more than 90 days past the 30-day terms (or 31-90 days and 10%+ of all money owed).",
-                         "Clients en compte dont la plus ancienne vente impayée dépasse de plus de 90 jours le délai de 30 jours (ou 31-90 jours et 10 %+ du total dû).")),
-        kpi("cust_p2", L("Customers · P2 High", "Clients · P2 Élevée"), c2, "int", "warn" if c2 else "good", pbi="p0_alerts_005",
-            definition=L("Account customers 31 to 90 days overdue.", "Clients en compte avec 31 à 90 jours de retard.")),
-        kpi("overdue", L("Overdue · P1–P2", "En retard · P1–P2"), urgent, "money", "bad" if urgent else "good", pbi="p0_alerts_006",
-            definition=L("Amount already past the payment terms at P1 and P2 customers (sales billed incl. VAT minus payments received, oldest sales settled first).",
-                         "Montant déjà échu chez les clients P1 et P2 (ventes facturées TTC moins paiements reçus, les ventes les plus anciennes soldées d'abord).")),
-        kpi("sup_p1", L("Suppliers · P1 Critical", "Fournisseurs · P1 Critique"), s1, "int", "bad" if s1 else "good", pbi="p0_alerts_007",
-            definition=L("Suppliers with a transaction still open more than 60 days past terms.", "Fournisseurs avec une transaction ouverte depuis plus de 60 jours après l'échéance.")),
-        kpi("sup_p2", L("Suppliers · P2 High", "Fournisseurs · P2 Élevée"), s2, "int", "warn" if s2 else "good", pbi="p0_alerts_008",
-            definition=L("Suppliers with an open transaction 31-60 days late, or no payment for 3x their usual interval.",
-                         "Fournisseurs avec une transaction ouverte en retard de 31-60 jours, ou sans paiement depuis 3x leur intervalle habituel.")),
-        kpi("low_stock", L("Products < 3 units", "Produits < 3 unités"), len(low), "int", "warn", pbi="p0_alerts_009",
-            definition=L("Products whose available quantity (balance of their latest stock movement) is below 3 units.",
-                         "Produits dont la quantité disponible (solde du dernier mouvement de stock) est inférieure à 3 unités."),
-            note=both(lambda g: f"{num(out_selling, g)} sold in the last 30 days are out of stock" if g == "en" else f"{num(out_selling, g)} vendus sur 30 jours sont en rupture")),
-        kpi("week_revenue", L("Revenue · selected week", "CA · semaine sélectionnée"), cur_w, "money", "neutral", pbi="p0_alerts_018",
-            note=L(f"Week ending {iso(week_end)}", f"Semaine se terminant le {iso(week_end)}")),
-        kpi("week_change", L("vs previous week", "vs semaine précédente"), wchg, "pct_signed", tone_sign(wchg), pbi="p0_alerts_015"),
-    ]
+    # Overview cards: only 'Products < 3 units' is kept, and it sits in the top strip
+    # with the other measures. Customers P1/P2, Overdue P1-P2, Suppliers P1/P2, 'Revenue · selected week' and 'vs previous week' are no longer cards: the alerts stay in the two
+    # tables and in 'Urgent alerts', and the weekly revenue and its week-on-week change stay in the weekly revenue chart.
+    kpis = []
     pulse = [
         kpi("pulse_revenue", L("Revenue this month (excl. VAT)", "CA du mois (HT)"), rev_c, "money", tone_sign(rev_chg),
             note=both(lambda g: f"{pct(rev_chg, g, signed=True)} vs last month"if g == "en" else f"{pct(rev_chg, g, signed=True)} vs mois dernier"),
@@ -182,6 +164,10 @@ def overview(m: Model, F: dict, raw: dict) -> dict:
             note=L(f"{c1 + c2} customers · {s1 + s2} suppliers", f"{c1 + c2} clients · {s1 + s2} fournisseurs")),
         kpi("pulse_stock", L("Best sellers out of stock", "Meilleures ventes en rupture"), out_selling, "int", "bad" if out_selling else "good",
             note=L("Sold in the last 30 days, stock at zero", "Vendus sur 30 jours, stock à zéro")),
+        kpi("low_stock", L("Products < 3 units", "Produits < 3 unités"), len(low), "int", "warn", pbi="p0_alerts_009",
+            definition=L("Products whose available quantity (balance of their latest stock movement) is below 3 units.",
+                         "Produits dont la quantité disponible (solde du dernier mouvement de stock) est inférieure à 3 unités."),
+            note=both(lambda g: f"{num(out_selling, g)} sold in the last 30 days are out of stock" if g == "en" else f"{num(out_selling, g)} vendus sur 30 jours sont en rupture")),
     ]
     act = [
         {"kind": "customers", "tone": "bad" if c1 else "warn" if c2 else "good", "target": "customers",
@@ -204,8 +190,8 @@ def overview(m: Model, F: dict, raw: dict) -> dict:
               insight=both(lambda g: f"{len(ca)} account customers owe money; {c1 + c2} need a call now or this week." if g == "en" else f"{len(ca)} clients en compte ont un solde dû ; {c1 + c2} sont à appeler maintenant ou cette semaine.")),
         table("suppliers_alerts", L("Suppliers · highest risk first", "Fournisseurs · risque le plus élevé d'abord"), sup_cols, [sup_row(r) for _, r in sup[sup.level >= 3].iterrows()],
               span=6, pbi="p0_alerts_011", extra={"more_rows": [sup_row(r) for _, r in sup[sup.level < 3].iterrows()], "tone_key": "level", "link": "suppliers"},
-              definition=L("The warehouse holds no supplier debt amount: a supplier is flagged when a transaction is still open past the 30-day terms, or when no payment was made for 2x / 3x its usual interval. One level higher if it takes 15%+ of supplier spend.",
-                           "L'entrepôt ne contient pas de dette fournisseur : un fournisseur est signalé si une transaction reste ouverte au-delà de 30 jours, ou sans paiement depuis 2x / 3x son intervalle habituel. Un niveau de plus s'il pèse 15 %+ des dépenses.")),
+              definition=L("The amount owed to each supplier is not recorded in your data, so a supplier is flagged when a transaction is still open past the 30-day terms, or when no payment was made for 2x / 3x its usual interval. One level higher if it takes 15%+ of supplier spend.",
+                           "Le montant dû à chaque fournisseur n'est pas enregistré dans vos données : un fournisseur est signalé si une transaction reste ouverte au-delà de 30 jours, ou sans paiement depuis 2x / 3x son intervalle habituel. Un niveau de plus s'il pèse 15 %+ des dépenses.")),
         cart("low_stock", L("Low stock · actual stock of the 10 most critical products", "Stock bas · stock réel des 10 produits les plus critiques"), "cat",
              [str(x) for x in low10.Libelle], [ser(L("Actual stock (units)", "Stock réel (unités)"), [float(x) for x in low10.qty], "int",
                                                   colors=["#B42318" if q <= 0 else "#E5484D" for q in low10.qty]),
@@ -218,9 +204,9 @@ def overview(m: Model, F: dict, raw: dict) -> dict:
         cart("weekly_revenue", L("Weekly revenue · last 12 weeks", "CA hebdomadaire · 12 dernières semaines"), "week", [iso(x) for x in wk12.week_end],
              [ser(L("Revenue (excl. VAT)", "CA (HT)"), [float(x) for x in wk12.revenue], "money"),
               ser(L("% vs previous week", "% vs semaine précédente"), [None if pd.isna(x) else float(x) for x in wk12.wow], "pct_signed", kind="line", axis=1)],
-             span=6, pbi="p0_alerts_014", filter_key="week",
-             definition=L("7-day blocks counted back from the last day with data. Click a week to see its revenue in the card above.",
-                          "Blocs de 7 jours comptés à rebours depuis le dernier jour de données. Cliquez une semaine pour voir son CA dans la carte."),
+             span=6, pbi="p0_alerts_014",
+             definition=L("7-day blocks counted back from the last day with data.",
+                          "Blocs de 7 jours comptés à rebours depuis le dernier jour de données."),
              insight=both(lambda g: f"Best week ended {iso(best.week_end)} ({num(best.revenue, g)}). Latest week: {pct(wk12.wow.iloc[-1], g, signed=True)}." if g == "en" else
                           f"Meilleure semaine terminée le {iso(best.week_end)} ({num(best.revenue, g)}). Dernière semaine : {pct(wk12.wow.iloc[-1], g, signed=True)}.")),
     ]
@@ -317,9 +303,9 @@ def payments(m: Model, F: dict, raw: dict) -> dict:
     kpis = [
         kpi("received_change", L("Received · vs last month", "Encaissé · vs mois dernier"), ichg, "pct_signed", tone_sign(ichg), MONTH_DEF, "p2_payments_008"),
         kpi("incoming", L("Payments received", "Paiements reçus"), inc, "money", pbi="p2_payments_009", spark=in_m,
-            definition=L("Payments that are not purchases (IsPurchase = 0): money coming from customers.", "Paiements hors achats (IsPurchase = 0) : argent reçu des clients.")),
+            definition=L("Payments that are not purchases: money coming from customers.", "Paiements hors achats : argent reçu des clients.")),
         kpi("outgoing", L("Payments made", "Paiements émis"), out, "money", pbi="p2_payments_010", spark=out_m,
-            definition=L("Payments flagged as purchases (IsPurchase = 1): money paid to suppliers.", "Paiements marqués achats (IsPurchase = 1) : argent versé aux fournisseurs.")),
+            definition=L("Payments recorded as purchases: money paid to suppliers.", "Paiements enregistrés comme achats : argent versé aux fournisseurs.")),
         kpi("transactions", L("Transactions paid", "Transactions payées"), int(df.TransactionKey.nunique()), "int", pbi="p2_payments_011"),
         kpi("avg_payment", L("Average payment", "Paiement moyen"), div(total, len(df)), "money2", pbi="p2_payments_012"),
         kpi("paid_change", L("Paid out · vs last month", "Décaissé · vs mois dernier"), ochg, "pct_signed",
@@ -423,8 +409,8 @@ def suppliers(m: Model, F: dict, raw: dict) -> dict:
         cart("biggest_suppliers", L("Who are our biggest suppliers?", "Qui sont nos plus gros fournisseurs ?"), "cat", [str(k) for k in pur10.index],
              [ser(L("Purchases (excl. VAT)", "Achats (HT)"), [float(v) for v in pur10], "money",
                   colors=["#A9AFC8" if k == "Fournisseur inconnu" else None for k in pur10.index])], span=5, pbi="p3_suppliers_019", horizontal=True,
-             note=L("Purchase lines read live from the staging database (supplier invoices). The page filters do not apply to this chart, as in Power BI.",
-                    "Lignes d'achat lues en direct dans la base de staging (factures fournisseurs). Les filtres de la page ne s'appliquent pas, comme dans Power BI."),
+             note=L("Purchases read live from your supplier invoices. The page filters do not apply to this chart, as in Power BI.",
+                    "Achats lus en direct dans vos factures fournisseurs. Les filtres de la page ne s'appliquent pas, comme dans Power BI."),
              insight=both(lambda g: f"{name_of(pur10.index[0], g)} is the #1 supplier with {pct(div(float(pur10.iloc[0]), pur_total), g)} of purchases." if g == "en" else
                           f"{name_of(pur10.index[0], g)} est le premier fournisseur avec {pct(div(float(pur10.iloc[0]), pur_total), g)} des achats.") if len(pur10) else None),
         cart("supplier_dependency", L("Are we too dependent on one supplier?", "Sommes-nous trop dépendants d'un seul fournisseur ?"), "cat",
@@ -433,9 +419,9 @@ def suppliers(m: Model, F: dict, raw: dict) -> dict:
                   colors=["#D64562" if d["share"] >= core.DEPENDENCY_THRESHOLD else None for d in dep])], span=12, pbi="p3_suppliers_020", horizontal=True, height=320,
              definition=L("For each product category, the share of purchases bought from its #1 supplier. Red at 50% or more.",
                           "Pour chaque catégorie de produits, la part des achats réalisée auprès du premier fournisseur. Rouge à 50 % ou plus."),
-             note=both(lambda g: (f"Amounts are live from SQL Server. Categories come from the labelled purchase file; {n_pred} new line(s) were categorised by the ML model."
+             note=both(lambda g: (f"Amounts are live from your data. Categories come from your reference list of purchases; {n_pred} new line(s) were categorised automatically by the system."
                                   if g == "en" else
-                                  f"Les montants viennent en direct de SQL Server. Les catégories viennent du fichier d'achats étiqueté ; {n_pred} nouvelle(s) ligne(s) ont été classées par le modèle ML.")),
+                                  f"Les montants viennent en direct de vos données. Les catégories viennent de votre liste de référence des achats ; {n_pred} nouvelle(s) ligne(s) ont été classées automatiquement par le système.")),
              insight=both(lambda g: (f"{len(risky)} of {len(dep)} categories depend on one supplier for 50% or more: " + ", ".join(d["category"] for d in risky[:3]) + "." if risky else
                                      "No category depends on a single supplier for 50% or more.") if g == "en" else
                           (f"{len(risky)} catégories sur {len(dep)} dépendent d'un seul fournisseur à 50 % ou plus : " + ", ".join(d["category"] for d in risky[:3]) + "." if risky else
@@ -694,6 +680,117 @@ def customers(m: Model, F: dict, raw: dict) -> dict:
             "pbi_page": "p6_customers · Customer Management", "filters": filters, "kpis": kpis, "visuals": visuals, "headline": head}
 
 
+# ------------------------------------------------------------------ Stock (new page, not in the Power BI report: built from the same stock movements)
+def stock(m: Model, F: dict, raw: dict) -> dict:
+    st = m.sel("st", F)
+    lv = m.stock_levels()
+    for key, column in (("famille", "Famille"), ("marque", "Marque"), ("product", "Libelle")):
+        if key in F:
+            lv = lv[lv[column].isin(F[key])]
+    have, out = lv[lv.qty > 0], lv[lv.qty <= 0]
+    low = have[have.qty < core.LOW_STOCK_THRESHOLD]
+    units = float(have.qty.sum())
+    negative = int((lv.qty < 0).sum())
+    out_selling = int(((lv.qty <= 0) & (lv.sold30 > 0)).sum())
+    dormant = have[have.idle >= core.DORMANT_DAYS].sort_values(["qty", "idle"], ascending=False)
+    dormant_units = float(dormant.qty.sum())
+    recv, sold = m.units_received(st), m.units_sold_stock(st)
+    ms, end, _, _ = m.month_window(F)
+    st_month = m.between(m.sel("st", F, dates=False), ms, end)
+    bought_sold = div(m.units_received(st_month), m.units_sold_stock(st_month))
+    order = months(st)
+    recv_m, sold_m = by_month(st, m.units_received, order), by_month(st, m.units_sold_stock, order)
+    fam = items(have.groupby("Famille").qty.sum())
+    crit = lv[lv.qty < core.LOW_STOCK_THRESHOLD].sort_values(["sold30", "qty"], ascending=[False, True]).head(TOP)
+    moving = have[have.sold30 > 0].copy()
+    moving["days_left"] = moving.qty / (moving.sold30 / 30)
+    short = moving.sort_values(["days_left", "sold30"], ascending=[True, False]).head(TOP)
+    full = lv.copy()
+    full["days_left"] = np.where((full.qty > 0) & (full.sold30 > 0), full.qty / (full.sold30 / 30).replace(0, np.nan), np.nan)
+    full = full.sort_values(["sold30", "qty"], ascending=[False, True])
+
+    def row(r, with_cover=False):
+        d = {"product": r.Libelle, "family": r.Famille, "brand": r.Marque, "qty": float(r.qty), "sold30": float(r.sold30), "last_move": iso(r.last_move), "idle": int(r.idle)}
+        if with_cover:
+            d["days_left"] = None if pd.isna(r.days_left) else float(r.days_left)
+        return d
+
+    kpis = [
+        kpi("in_stock", L("Products in stock", "Produits en stock"), len(have), "int",
+            definition=L("Products whose available quantity is above zero. The available quantity is the balance of the product's latest stock movement.",
+                         "Produits dont la quantité disponible est supérieure à zéro. La quantité disponible est le solde du dernier mouvement de stock du produit."),
+            note=both(lambda g: f"out of {num(len(lv), g)} products with a stock history" if g == "en" else f"sur {num(len(lv), g)} produits ayant un historique de stock")),
+        kpi("units", L("Units in stock", "Unités en stock"), units, "int",
+            definition=L("Sum of the available quantity of the products in stock.", "Somme de la quantité disponible des produits en stock.")),
+        kpi("out", L("Products out of stock", "Produits en rupture"), len(out), "int", "bad" if len(out) else "good",
+            definition=L("Products whose available quantity is zero or below.", "Produits dont la quantité disponible est à zéro ou moins."),
+            note=both(lambda g: f"{num(negative, g)} show a negative quantity: check them" if g == "en" else f"{num(negative, g)} affichent une quantité négative : à vérifier") if negative else None),
+        kpi("low", L("Products with 1 or 2 units left", "Produits à 1 ou 2 unités"), len(low), "int", "warn" if len(low) else "good",
+            definition=L("Products still in stock but under 3 units.", "Produits encore en stock mais sous 3 unités.")),
+        kpi("out_selling", L("Best sellers out of stock", "Meilleures ventes en rupture"), out_selling, "int", "bad" if out_selling else "good",
+            definition=L("Products sold in the last 30 days whose stock is now at zero or below: reorder them first.",
+                         "Produits vendus sur les 30 derniers jours dont le stock est maintenant à zéro ou moins : à réapprovisionner en premier.")),
+        kpi("dormant", L("Dormant products", "Produits dormants"), len(dormant), "int", "warn" if len(dormant) else "good",
+            definition=L(f"Products in stock with no stock movement for {core.DORMANT_DAYS} days or more.", f"Produits en stock sans aucun mouvement depuis {core.DORMANT_DAYS} jours ou plus."),
+            note=both(lambda g: f"{num(dormant_units, g)} units not moving" if g == "en" else f"{num(dormant_units, g)} unités immobiles")),
+        kpi("units_received", L("Units received", "Unités reçues"), recv, "int", spark=recv_m,
+            definition=L("Quantity of the stock movements created by supplier invoices, over the selected period.", "Quantité des mouvements de stock créés par les factures fournisseurs, sur la période choisie.")),
+        kpi("units_sold", L("Units sold", "Unités vendues"), sold, "int", spark=sold_m,
+            definition=L("Quantity that left the stock through counter sales, delivery notes and customer invoices, over the selected period.",
+                         "Quantité sortie du stock par ventes comptoir, bons de livraison et factures clients, sur la période choisie.")),
+        kpi("bought_vs_sold", L("Bought vs sold · this month", "Acheté vs vendu · ce mois"), bought_sold, "pct0",
+            "neutral" if bought_sold is None else ("good" if core.BOUGHT_SOLD_LOW <= bought_sold <= core.BOUGHT_SOLD_HIGH else "bad"),
+            definition=L(f"Units received divided by units sold this month. Green between {round(core.BOUGHT_SOLD_LOW * 100)}% and {round(core.BOUGHT_SOLD_HIGH * 100)}%: buying keeps pace with selling.",
+                         f"Unités reçues divisées par unités vendues ce mois. Vert entre {round(core.BOUGHT_SOLD_LOW * 100)} % et {round(core.BOUGHT_SOLD_HIGH * 100)} % : les achats suivent les ventes.")),
+    ]
+    cols_list = [col("product", L("Product", "Produit")), col("family", L("Family", "Famille")), col("brand", L("Brand", "Marque")), col("qty", L("In stock", "En stock"), "int"),
+                 col("sold30", L("Sold · 30 days", "Vendus · 30 jours"), "int"), col("days_left", L("Days of stock left", "Jours de stock restants"), "int"),
+                 col("last_move", L("Last movement", "Dernier mouvement"), "date")]
+    cols_dormant = [col("product", L("Product", "Produit")), col("family", L("Family", "Famille")), col("qty", L("In stock", "En stock"), "int"),
+                    col("last_move", L("Last movement", "Dernier mouvement"), "date"), col("idle", L("Days without movement", "Jours sans mouvement"), "int")]
+    visuals = [
+        cart("in_out_by_month", L("Units received vs units sold, month by month", "Unités reçues vs unités vendues, mois par mois"), "month", [ym_key(x) for x in order],
+             [ser(L("Units received", "Unités reçues"), recv_m, "int"), ser(L("Units sold", "Unités vendues"), sold_m, "int")], span=7,
+             definition=L("Received = supplier invoices. Sold = counter sales, delivery notes and customer invoices.", "Reçues = factures fournisseurs. Vendues = ventes comptoir, bons de livraison et factures clients."),
+             insight=both(lambda g: f"Over the period: {num(recv, g)} units received and {num(sold, g)} units sold." if g == "en" else f"Sur la période : {num(recv, g)} unités reçues et {num(sold, g)} unités vendues.")),
+        pie("stock_by_family", L("Where the stock is · units by product family", "Où se trouve le stock · unités par famille de produits"), fam, "int", span=5, filter_key="famille",
+            insight=top_insight(fam, units, "the units in stock", "des unités en stock", "int")),
+        cart("critical", L("To reorder first · out of stock or under 3 units, best sellers first", "À réapprovisionner en premier · en rupture ou sous 3 unités, meilleures ventes d'abord"), "cat",
+             [str(x) for x in crit.Libelle], [ser(L("In stock (units)", "En stock (unités)"), [float(x) for x in crit.qty], "int", colors=["#B42318" if q <= 0 else "#E5484D" for q in crit.qty]),
+                                              ser(L("Sold last 30 days", "Vendus sur 30 jours"), [float(x) for x in crit.sold30], "int", kind="line", axis=1)],
+             span=6, horizontal=True,
+             definition=L("Products under 3 units, ranked by units sold in the last 30 days. Dark red = out of stock. Same rule as the low-stock chart of the Executive overview.",
+                          "Produits sous 3 unités, classés par unités vendues sur 30 jours. Rouge foncé = rupture. Même règle que le graphique de stock bas de la Vue d'ensemble."),
+             insight=both(lambda g: f"{num(len(out) + len(low), g)} products are under 3 units, {num(len(out), g)} of them out of stock." if g == "en" else
+                          f"{num(len(out) + len(low), g)} produits sont sous 3 unités, dont {num(len(out), g)} en rupture.")),
+        cart("running_out", L("About to run out · days of stock left at the current pace", "Bientôt en rupture · jours de stock restants au rythme actuel"), "cat",
+             [str(x) for x in short.Libelle], [ser(L("Days of stock left", "Jours de stock restants"), [float(round(x, 1)) for x in short.days_left], "int"),
+                                               ser(L("In stock (units)", "En stock (unités)"), [float(x) for x in short.qty], "int", kind="line", axis=1)],
+             span=6, horizontal=True,
+             definition=L("For products in stock that sold in the last 30 days: units in stock divided by the units sold per day over those 30 days. It assumes sales continue at the same pace.",
+                          "Pour les produits en stock vendus sur les 30 derniers jours : unités en stock divisées par les unités vendues par jour sur ces 30 jours. Suppose que les ventes continuent au même rythme."),
+             insight=both(lambda g: f"{num(int((moving.days_left < 7).sum()), g)} products have less than 7 days of stock left at the current pace." if g == "en" else
+                          f"{num(int((moving.days_left < 7).sum()), g)} produits ont moins de 7 jours de stock au rythme actuel.") if len(moving) else None),
+        table("dormant", L("Dormant stock · in stock but not moving", "Stock dormant · en stock mais immobile"), cols_dormant, [row(r) for r in dormant.itertuples()], span=6,
+              definition=L(f"Products in stock with no stock movement for {core.DORMANT_DAYS} days or more, biggest quantities first.",
+                           f"Produits en stock sans aucun mouvement depuis {core.DORMANT_DAYS} jours ou plus, plus grosses quantités d'abord."),
+              insight=both(lambda g: f"{num(len(dormant), g)} products ({num(dormant_units, g)} units) have not moved for {core.DORMANT_DAYS} days or more." if g == "en" else
+                           f"{num(len(dormant), g)} produits ({num(dormant_units, g)} unités) n'ont pas bougé depuis {core.DORMANT_DAYS} jours ou plus.")),
+        table("stock_list", L("Stock of every product", "Stock de chaque produit"), cols_list, [row(r, True) for r in full.itertuples()], span=6,
+              definition=L("Every product with a stock history, best sellers first. Days of stock left is shown only for products in stock that sold in the last 30 days.",
+                           "Tous les produits ayant un historique de stock, meilleures ventes d'abord. Les jours de stock restants ne sont affichés que pour les produits en stock vendus sur 30 jours.")),
+    ]
+    head = both(lambda g: (f"{num(len(have), g)} products are in stock ({num(units, g)} units). {num(len(out), g)} are out of stock, {num(out_selling, g)} of them sold in the last 30 days. "
+                           f"{num(len(dormant), g)} products have not moved for {core.DORMANT_DAYS} days.") if g == "en" else
+                (f"{num(len(have), g)} produits sont en stock ({num(units, g)} unités). {num(len(out), g)} sont en rupture, dont {num(out_selling, g)} vendus sur les 30 derniers jours. "
+                 f"{num(len(dormant), g)} produits n'ont pas bougé depuis {core.DORMANT_DAYS} jours."))
+    filters = [flt("famille", m.products.Famille), flt("marque", m.products.Marque)]
+    return {"title": L("Stock", "Stock"), "subtitle": L("What you have, what is running out, what is not moving", "Ce que vous avez, ce qui s'épuise, ce qui ne bouge pas"),
+            "pbi_page": None, "filters": filters, "kpis": kpis, "visuals": visuals, "headline": head,
+            "context": both(lambda g: f"Stock levels on {iso(m.asof)} (they do not follow the period filter) · Received and sold units follow the period" if g == "en" else
+                            f"Niveaux de stock au {iso(m.asof)} (ils ne suivent pas le filtre de période) · Unités reçues et vendues selon la période")}
+
+
 def plain(o):
     """Plain JSON values only: numpy numbers become Python numbers, NaN becomes null, dates become text."""
     if isinstance(o, dict):
@@ -711,7 +808,7 @@ def plain(o):
     return o
 
 
-PAGES = {"overview": overview, "sales": sales, "payments": payments, "suppliers": suppliers, "pricing": pricing, "cash": cash, "customers": customers}
+PAGES = {"overview": overview, "sales": sales, "payments": payments, "suppliers": suppliers, "pricing": pricing, "cash": cash, "customers": customers, "stock": stock}
 PAGE_META = [
     {"id": "overview", "icon": "activity", "title": L("Executive overview", "Vue d'ensemble"), "about": L("Alerts and what needs action today", "Alertes et actions du jour")},
     {"id": "sales", "icon": "trending-up", "title": L("Sales", "Ventes"), "about": L("Revenue, volumes, best sellers", "CA, volumes, meilleures ventes")},
@@ -720,6 +817,7 @@ PAGE_META = [
     {"id": "pricing", "icon": "tag", "title": L("Pricing", "Prix"), "about": L("Selling prices and discounts", "Prix de vente et remises")},
     {"id": "cash", "icon": "wallet", "title": L("Cash & collections", "Trésorerie"), "about": L("Cash flow, settlements, open transactions", "Flux, règlements, transactions ouvertes")},
     {"id": "customers", "icon": "users", "title": L("Customers", "Clients"), "about": L("Ranking, retention, win-back", "Classement, fidélisation, reconquête")},
+    {"id": "stock", "icon": "package", "title": L("Stock", "Stock"), "about": L("Levels, shortages, dormant stock", "Niveaux, ruptures, stock dormant")},
 ]
 _cache: dict = {}
 _bodies: dict = {}

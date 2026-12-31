@@ -30,7 +30,8 @@ const SUGGEST: Record<string, [string, string][]> = {
   pricing: [["Am I giving too many discounts?", "Est-ce que j'accorde trop de remises ?"], ["Which products are discounted the most?", "Quels produits sont les plus remisés ?"]],
   cash: [["What is my net cash flow?", "Quel est mon flux de trésorerie net ?"], ["How many transactions are delivered but not paid?", "Combien de transactions sont livrées mais non payées ?"]],
   customers: [["Which customers did I lose this month?", "Quels clients ai-je perdus ce mois ?"], ["Who is my biggest customer and how much do I depend on them?", "Qui est mon plus gros client et à quel point j'en dépends ?"]],
-  system: [["Is the data up to date?", "Les données sont-elles à jour ?"], ["Which prediction models are available?", "Quels modèles de prédiction sont disponibles ?"]],
+  stock: [["Which best sellers should I reorder first?", "Quelles meilleures ventes dois-je réapprovisionner en premier ?"], ["Which products are about to run out?", "Quels produits vont bientôt manquer ?"], ["How much stock is not moving?", "Quelle part du stock ne bouge pas ?"]],
+  system: [["Is the data up to date?", "Les données sont-elles à jour ?"], ["Which forecasts are available?", "Quelles prévisions sont disponibles ?"]],
 };
 
 // Voice test sentences. They describe how Rafik sounds; none of them states a business fact.

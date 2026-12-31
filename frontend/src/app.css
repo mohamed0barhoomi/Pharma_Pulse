@@ -483,3 +483,8 @@ a, button, input, select, textarea, label, [role="button"] { touch-action: manip
 .ml-need select { flex: 1; border: 1px solid var(--ai-stroke); border-radius: 10px; padding: 6px 9px; background: var(--glass-2); color: inherit; font: inherit; } .ml-need select:focus { outline: 0; box-shadow: 0 0 0 3px var(--ai-bg); border-color: var(--violet); }
 .hint.sim { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 @media (max-width: 720px) { .ml-form { grid-template-columns: 1fr; } }
+
+/* overview top strip with five measures: always one line on a computer screen */
+.kpis.kpis-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.kpis-5 .kpi { min-width: 0; }
+@media (max-width: 900px) { .kpis.kpis-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

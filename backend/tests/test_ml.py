@@ -94,7 +94,7 @@ def test_unpaid_invoice_also_needs_the_payment_date():
 
 
 def test_every_page_keeps_a_place_for_future_models(client):
-    for page in ("overview", "sales", "payments", "suppliers", "pricing", "cash", "customers"):
+    for page in ("overview", "sales", "payments", "suppliers", "pricing", "cash", "customers", "stock"):
         models = client.get(f"/api/ml/models?page={page}").json()
         assert any(m["status"] != "ready" for m in models), page
         for m in models:

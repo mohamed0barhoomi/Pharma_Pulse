@@ -86,7 +86,7 @@ export default function BiPage({ page }: { page: string }) {
 
       {overview && (
         <>
-          <div className="kpis kpis-4">{spec.pulse.map((k: any, i: number) => <Kpi key={k.id} k={k} i={i} big />)}</div>
+          <div className={`kpis kpis-${spec.pulse.length === 5 ? 5 : 4}`}>{spec.pulse.map((k: any, i: number) => <Kpi key={k.id} k={k} i={i} big />)}</div>
           <div className="grid">
             <section className="card span-5 act" style={{ ["--i" as any]: 1 }}>
               <header className="card-head"><h3>{t("act_today")}</h3></header>
@@ -112,7 +112,7 @@ export default function BiPage({ page }: { page: string }) {
       )}
 
       {!overview && <FilterBar spec={spec} filters={filters} onChange={(f) => setFilters(page, f)} />}
-      <div className={`kpis kpis-${spec.kpis.length > 6 ? 8 : 6}`}>{spec.kpis.map((k: any, i: number) => <Kpi key={k.id} k={k} i={i} />)}</div>
+      {spec.kpis.length > 0 && <div className={`kpis kpis-${spec.kpis.length > 6 ? 8 : 6}`}>{spec.kpis.map((k: any, i: number) => <Kpi key={k.id} k={k} i={i} />)}</div>}
       <div className="grid">
         {spec.visuals.map((v: any, i: number) => <Visual key={v.id} v={v} page={page} filters={filters} raw={filters} onSelect={onSelect} i={i} />)}
       </div>

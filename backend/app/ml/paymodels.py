@@ -27,8 +27,8 @@ FOLDER = {"busy_slot": "1_tranche_horaire_KNN", "collection_level": "2_niveau_en
 LAB = {"busy_slot": "Classification_Tranche_Horaire.ipynb", "collection_level": "Classification_Multiclasse_F.ipynb",
        "daily_collections": "Regression_Encaissement_JourF.ipynb", "payment_type": "clustering_paiements_v7.ipynb"}
 
-# ---- numbers fixed when the models were trained. The model files do not store them: each one is printed in its notebook,
-# ---- and the tests rebuild every one of them from SQL Server.
+# ---- numbers fixed when the models were trained. The system files do not store them: each one is printed in its notebook,
+# ---- and the tests rebuild every one of them from your data.
 SLOT_HOURS = (8, 10, 12, 14, 16, 18)                                         # lab 1: 2-hour slots from 8h to 20h
 SLOT_MEDIANS = {"Hier": 10.0, "Sem_derniere": 8.0, "Moy_4_sem": 9.125}       # lab 1, cell 14: value used when the earlier day was closed
 BUSY_ABOVE = 8.0                                                             # lab 1, cell 16: busy = more payments than the median slot
@@ -67,7 +67,7 @@ def cap() -> float:
     return float(pipe("payment_type").named_steps["scaler"].data_max_[0])
 
 
-# ------------------------------------------------------------------ the labs' tables, rebuilt from SQL Server
+# ------------------------------------------------------------------ the labs' tables, rebuilt from your data
 def type_piece(description: pd.Series) -> np.ndarray:
     """Lab 4, cell 54: kind of document read in the description, tested in the same order."""
     d = description.fillna("Aucune")
@@ -219,17 +219,17 @@ def _usual(frame: pd.DataFrame, day: pd.Timestamp) -> dict | None:
     same = frame[(frame.index.dayofweek == day.dayofweek) & (frame.index < day)].tail(4)
     if same.empty:
         return None
-    origin = L(f"average of the last {len(same)} {DAYS[day.dayofweek]['en']}s in SQL Server", f"moyenne des {len(same)} derniers {DAYS[day.dayofweek]['fr']}s dans SQL Server")
+    origin = L(f"average of the last {len(same)} {DAYS[day.dayofweek]['en']}s in your data", f"moyenne des {len(same)} derniers {DAYS[day.dayofweek]['fr']}s dans vos données")
     return {"Nb_paiements": round(float(same.Nb_paiements.mean())), "Part_anonymes": round(float(same.Part_anonymes.mean()), 3),
             "Part_mode_connu": round(float(same.Part_mode_connu.mean()), 3), "from": origin}
 
 
-SIMULATE = L("From SQL Server. You can change it to simulate another situation.", "Depuis SQL Server. Vous pouvez le modifier pour simuler une autre situation.")
+SIMULATE = L("From your data. You can change it to simulate another situation.", "D'après vos données. Vous pouvez le modifier pour simuler une autre situation.")
 TO_TYPE = L("No payment is recorded for this day yet: type the value you expect.", "Aucun paiement n'est encore enregistré pour ce jour : saisissez la valeur que vous prévoyez.")
 
 
 def _activity(row, usual) -> list:
-    """The three inputs that describe the payments of a period: read from SQL Server when it exists, to type otherwise."""
+    """The three inputs that describe the payments of a period: read from your data when it exists, to type otherwise."""
     out = []
     for name in ("Nb_paiements", "Part_anonymes", "Part_mode_connu"):
         if row is not None:
@@ -283,20 +283,20 @@ def records(key: str, search: str = "", parent: str = "", limit: int = 40) -> di
         return {"level": "payment", "total": len(pay), "items": [
             {"id": str(int(r.Id)), "label": _clean_description(r.Description) or f"Paiement n° {int(r.Id)}", "meta": {"date": _iso(r.Date), "price": float(r.Amount)}}
             for r in pay.head(limit).itertuples()]}
-    raise registry.ModelError(L("Unknown model", "Modèle inconnu"))
+    raise registry.ModelError(L("Unknown forecast", "Prévision inconnue"))
 
 
-# ------------------------------------------------------------------ inputs of one record, from SQL Server
+# ------------------------------------------------------------------ inputs of one record, from your data
 def features(key: str, record: str) -> dict:
-    """Every input of the model for this record, with where it comes from. A value SQL Server does not hold is never guessed."""
+    """Every input of the system for this record, with where it comes from. A value your data does not hold is never guessed."""
     t, spec = tables(), registry.SPECS[key]
     calendar = L("Read from the date.", "Lu sur la date.")
     if key == "busy_slot":
         day, h = _day_and(record, SLOT_HOURS)
         known, serie = day in t["open_days"], t["serie"]
         if not known and day != t["next_day"]:
-            raise registry.ModelError(L("SQL Server has no customer payment on this day. Choose a day of the list, or the day after the last payments.",
-                                        "SQL Server n'a aucun paiement client ce jour-là. Choisissez un jour de la liste, ou le jour qui suit les derniers paiements."))
+            raise registry.ModelError(L("Your data has no customer payment on this day. Choose a day of the list, or the day after the last payments.",
+                                        "Vos données n'ont aucun paiement client ce jour-là. Choisissez un jour de la liste, ou le jour qui suit les derniers paiements."))
         at = lambda n: (lambda s: float(serie[s]) if s in serie.index else None)(day - pd.Timedelta(days=n) + pd.Timedelta(hours=h))
         weeks = [v for v in (at(7 * k) for k in range(1, 5)) if v is not None]
         history = {"Hier": at(1), "Sem_derniere": at(7), "Moy_4_sem": float(np.mean(weeks)) if weeks else None}
@@ -305,8 +305,8 @@ def features(key: str, record: str) -> dict:
         for name, v in history.items():
             if v is None:
                 m = SLOT_MEDIANS[name]
-                feats.append(_feature(name, m, "rule", L(f"No payment day in SQL Server at that earlier date (closed day or before the first data): the lab's rule gives the training median, {m:g}.",
-                                                         f"Aucun jour de paiement dans SQL Server à cette date antérieure (jour fermé ou avant les premières données) : la règle du lab donne la médiane d'entraînement, {m:g}.")))
+                feats.append(_feature(name, m, "rule", L(f"No payment day in your data at that earlier date (closed day or before the first data): the standard rule uses the usual value, {m:g}.",
+                                                         f"Aucun jour de paiement dans vos données à cette date antérieure (jour fermé ou avant les premières données) : la règle standard utilise la valeur habituelle, {m:g}.")))
             else:
                 feats.append(_feature(name, v))
         actual = int(serie[day + pd.Timedelta(hours=h)]) if known else None
@@ -320,8 +320,8 @@ def features(key: str, record: str) -> dict:
             day, k, frame = _day(record), None, t["days"]
         row = frame.loc[day] if day in frame.index else None
         if row is None and day != t["next_day"] and day not in t["open_days"]:
-            raise registry.ModelError(L("SQL Server has no customer payment on this day. Choose a day of the list, or the day after the last payments.",
-                                        "SQL Server n'a aucun paiement client ce jour-là. Choisissez un jour de la liste, ou le jour qui suit les derniers paiements."))
+            raise registry.ModelError(L("Your data has no customer payment on this day. Choose a day of the list, or the day after the last payments.",
+                                        "Vos données n'ont aucun paiement client ce jour-là. Choisissez un jour de la liste, ou le jour qui suit les derniers paiements."))
         feats = _activity(row, None if row is not None else _usual(frame, day))
         feats += [_feature("Jour", int(day.dayofweek), "calendar", calendar), _feature("Mois", int(day.month), "calendar", calendar)]
         context = {"day": _iso(day), "day_label": _day_label(day), "forecast": row is None,
@@ -339,18 +339,18 @@ def features(key: str, record: str) -> dict:
             raise registry.ModelError(L("Unknown payment.", "Paiement inconnu."))
         if pid not in t["payments"].index:
             if pid in t["suppliers"]:
-                raise registry.ModelError(L("This is a payment to a supplier. The model was trained on customer payments only.",
-                                            "C'est un paiement à un fournisseur. Le modèle a été entraîné sur les paiements clients uniquement."))
-            raise registry.ModelError(L("This payment no longer exists in SQL Server.", "Ce paiement n'existe plus dans SQL Server."))
+                raise registry.ModelError(L("This is a payment to a supplier. The system only knows customer payments.",
+                                            "C'est un paiement à un fournisseur. Le système ne connaît que les paiements clients."))
+            raise registry.ModelError(L("This payment no longer exists in your data.", "Ce paiement n'existe plus dans vos données."))
         r = t["payments"].loc[pid]
         amount, mode, top = float(r.Amount), int(r.PaymentMode_Id), cap()
-        feats = [_feature("Amount", amount, "sql", L(f"Above {top:.3f}: the lab counts it as {top:.3f}, and so does the model.", f"Au-dessus de {top:.3f} : le lab le compte pour {top:.3f}, le modèle aussi.") if amount > top else None),
-                 _feature("Type_piece", str(r.Type_piece), "sql", L("Read in the description of the payment, as the lab does.", "Lu dans la description du paiement, comme dans le lab.")),
+        feats = [_feature("Amount", amount, "sql", L(f"Above {top:.3f}: it is counted as {top:.3f}, and so does the system.", f"Au-dessus de {top:.3f} : il est compté pour {top:.3f}, le système aussi.") if amount > top else None),
+                 _feature("Type_piece", str(r.Type_piece), "sql", L("Read in the description of the payment.", "Lu dans la description du paiement.")),
                  _feature("PaymentMode_Id", mode, "sql", L(f"Method: {METHOD[mode]['en']}.", f"Mode : {METHOD[mode]['fr']}.") if mode in METHOD else None)]
         context = {"payment_id": pid, "description": _clean_description(r.Description), "date": r.Date.strftime("%Y-%m-%d %H:%M"), "amount": amount,
                    "anonymous_customer": bool(r.Company_Id == 2)}
     else:
-        raise registry.ModelError(L("Unknown model", "Modèle inconnu"))
+        raise registry.ModelError(L("Unknown forecast", "Prévision inconnue"))
     for ft in feats:
         ft["label"], ft["type"] = spec["features"][ft["name"]]
     return {"key": key, "record": record, "features": feats, "missing": [f["name"] for f in feats if f["source"] == "missing"], "context": context,
@@ -374,11 +374,11 @@ def _number(name, value, whole=False, low=None, high=None):
 def predict(key: str, values: dict) -> dict:
     """Gives the saved pipeline one row with exactly the columns it was trained on, and returns what it answers."""
     if key not in KEYS or not installed():
-        raise registry.ModelError(L("This model is not installed yet.", "Ce modèle n'est pas encore installé."))
+        raise registry.ModelError(L("This forecast is not available yet.", "Cette prévision n'est pas encore disponible."))
     spec, p, notes, details = registry.SPECS[key], pipe(key), [], {}
     missing = [f for f in spec["features"] if values.get(f) is None or str(values.get(f)).strip() == ""]
     if missing:
-        raise registry.ModelError(L("Missing inputs: " + ", ".join(missing), "Entrées manquantes : " + ", ".join(missing)), missing)
+        raise registry.ModelError(L("Missing information: " + ", ".join(missing), "Informations manquantes : " + ", ".join(missing)), missing)
     if key == "payment_type":
         used = {"Amount": _number("Amount", values["Amount"], low=0), "Type_piece": str(values["Type_piece"]).strip(),
                 "PaymentMode_Id": _number("PaymentMode_Id", values["PaymentMode_Id"], whole=True)}
@@ -393,10 +393,10 @@ def predict(key: str, values: dict) -> dict:
     if key == "busy_slot":
         hours, days = (set(int(x) for x in c) for c in p.named_steps["encoder"].named_transformers_["cat"].categories_)
         if used["Tranche_horaire"] not in hours:
-            raise registry.ModelError(L("The model only knows the slots starting at 8, 10, 12, 14, 16 and 18 h.", "Le modèle ne connaît que les tranches commençant à 8, 10, 12, 14, 16 et 18 h."), ["Tranche_horaire"])
+            raise registry.ModelError(L("The system only knows the slots starting at 8, 10, 12, 14, 16 and 18 h.", "Le système ne connaît que les tranches commençant à 8, 10, 12, 14, 16 et 18 h."), ["Tranche_horaire"])
         if used["Jour"] not in days:
-            raise registry.ModelError(L(f"The model never saw a {DAYS[used['Jour']]['en']}: it cannot answer for that day.",
-                                        f"Le modèle n'a jamais vu de {DAYS[used['Jour']]['fr']} : il ne peut pas répondre pour ce jour."), ["Jour"])
+            raise registry.ModelError(L(f"The system has never seen a {DAYS[used['Jour']]['en']}: it cannot answer for that day.",
+                                        f"Le système n'a jamais vu de {DAYS[used['Jour']]['fr']} : il ne peut pas répondre pour ce jour."), ["Jour"])
         labels = SLOT_CLASS
     elif key == "collection_level":
         if used["Partie"] not in PARTS:
@@ -416,7 +416,7 @@ def predict(key: str, values: dict) -> dict:
         else:
             details["level_limits"] = list(LEVEL_LIMITS)
             if used["Jour"] == 6:
-                notes.append(L("The model never saw a Sunday: low reliability.", "Le modèle n'a jamais vu de dimanche : fiabilité faible."))
+                notes.append(L("The system has never seen a Sunday: low reliability.", "Le système n'a jamais vu de dimanche : fiabilité faible."))
     elif key == "daily_collections":
         names = list(p.named_steps["colonnes"].feature_names_in_)
         y = float(p.predict(pd.DataFrame([used])[names])[0])
@@ -424,18 +424,18 @@ def predict(key: str, values: dict) -> dict:
         out.update(prediction=y, training_range=[lo, hi], outside_training_range=bool(y < lo or y > hi))
         a, b = DAY_SEEN["payments"]
         if not a <= used["Nb_paiements"] <= b:
-            notes.append(L(f"The model only saw days with {a} to {b} payments: outside that, its answer is not reliable.",
-                           f"Le modèle n'a vu que des jours de {a} à {b} paiements : en dehors, sa réponse n'est pas fiable."))
+            notes.append(L(f"The system has only seen days with {a} to {b} payments: outside that, its answer is not reliable.",
+                           f"Le système n'a vu que des jours de {a} à {b} paiements : en dehors, sa réponse n'est pas fiable."))
         if used["Jour"] == 6:
-            notes.append(L("The model never saw a Sunday: low reliability.", "Le modèle n'a jamais vu de dimanche : fiabilité faible."))
+            notes.append(L("The system has never seen a Sunday: low reliability.", "Le système n'a jamais vu de dimanche : fiabilité faible."))
     else:
         enc = p.named_steps["encoder"].named_transformers_["cat"]
         kinds, modes = list(enc.categories_[0]), [int(x) for x in enc.categories_[1]]
         if used["Type_piece"] not in kinds:
-            raise registry.ModelError(L(f"Type of document unknown to the model. It knows: {', '.join(kinds)}.", f"Type de pièce inconnu du modèle. Il connaît : {', '.join(kinds)}."), ["Type_piece"])
+            raise registry.ModelError(L(f"Type of document unknown to the system. It knows: {', '.join(kinds)}.", f"Type de pièce inconnu du système. Il connaît : {', '.join(kinds)}."), ["Type_piece"])
         if used["PaymentMode_Id"] not in modes:
-            raise registry.ModelError(L(f"The model never saw the payment method n° {used['PaymentMode_Id']} in training (it knows {', '.join(map(str, modes))}): it cannot place this payment.",
-                                        f"Le modèle n'a jamais vu le mode de paiement n° {used['PaymentMode_Id']} à l'entraînement (il connaît {', '.join(map(str, modes))}) : il ne peut pas classer ce paiement."),
+            raise registry.ModelError(L(f"The system has never seen the payment method n° {used['PaymentMode_Id']} (it knows {', '.join(map(str, modes))}): it cannot place this payment.",
+                                        f"Le système n'a jamais vu le mode de paiement n° {used['PaymentMode_Id']} (il connaît {', '.join(map(str, modes))}) : il ne peut pas classer ce paiement."),
                                       ["PaymentMode_Id"])
         top = cap()
         given = min(used["Amount"], top)                                         # the lab's own step before the model
@@ -446,15 +446,15 @@ def predict(key: str, values: dict) -> dict:
                        groups=[{"cluster": g, "label": GROUPS[g][0]["fr"], "label_en": GROUPS[g][0]["en"], "mean_amount": GROUPS[g][1], "size": GROUPS[g][2], "current": g == c}
                                for g in sorted(GROUPS, key=lambda g: GROUPS[g][1])])
         if used["Amount"] > top:
-            notes.append(L(f"The amount is above {top:.3f}: the lab counts it as {top:.3f}, and the model received {top:.3f}.",
-                           f"Le montant dépasse {top:.3f} : le lab le compte pour {top:.3f}, et le modèle a reçu {top:.3f}."))
+            notes.append(L(f"The amount is above {top:.3f}: it is counted as {top:.3f}, and the system used {top:.3f}.",
+                           f"Le montant dépasse {top:.3f} : il est compté pour {top:.3f}, et {top:.3f} a été utilisé."))
     d = describe(key)
     out.update(algorithm=d["algorithm"], metrics=d["metrics"])
     return out
 
 
 def run(key: str, record: str | None, overrides: dict | None) -> dict:
-    """Inputs from SQL Server, completed or changed by what the user typed, then the real model."""
+    """Inputs from your data, completed or changed by what the user typed, then the real model."""
     values, context, sources = {}, {}, {}
     if record:
         got = features(key, record)
@@ -486,48 +486,48 @@ def fact(key: str, res: dict) -> dict | None:
         right = busy == (res["details"]["class_number"] == 1)
 
         def text(g):
-            s = (f"SQL Server recorded {n} payment{'s' if n != 1 else ''} in this slot: it was {'busy' if busy else 'quiet'} (busy means more than {BUSY_ABOVE:g}). " if g == "en" else
-                 f"SQL Server a enregistré {n} paiement{'s' if n != 1 else ''} sur cette tranche : elle était {'chargée' if busy else 'calme'} (chargée = plus de {BUSY_ABOVE:g}). ")
-            return s + (("The model agrees." if right else "The model is wrong here.") if g == "en" else ("Le modèle est d'accord." if right else "Le modèle se trompe ici."))
+            s = (f"Your data shows {n} payment{'s' if n != 1 else ''} in this slot: it was {'busy' if busy else 'quiet'} (busy means more than {BUSY_ABOVE:g}). " if g == "en" else
+                 f"Vos données montrent {n} paiement{'s' if n != 1 else ''} sur cette tranche : elle était {'chargée' if busy else 'calme'} (chargée = plus de {BUSY_ABOVE:g}). ")
+            return s + (("The forecast agrees." if right else "The forecast is wrong here.") if g == "en" else ("La prévision est d'accord." if right else "La prévision se trompe ici."))
         return both(text)
     real, lab = ctx["actual_total_real"], ctx["actual_total_as_the_lab_counts"]
     if key == "collection_level":
         level = ctx["actual_level"]
         right = level["fr"] == res["prediction"]
         return both(lambda g: (
-            f"SQL Server: {num(real, g, 3)} really received; {num(lab, g, 3)} as the lab counts it (each payment capped at {num(cap(), g, 3)}), which is the level “{level['fr']}” ({level['en']}). "
-            + ("The model agrees." if right else "The model is wrong here.") if g == "en" else
-            f"SQL Server : {num(real, g, 3)} réellement encaissés ; {num(lab, g, 3)} selon le calcul du lab (chaque paiement plafonné à {num(cap(), g, 3)}), soit le niveau « {level['fr']} ». "
-            + ("Le modèle est d'accord." if right else "Le modèle se trompe ici.")))
+            f"In your data: {num(real, g, 3)} really received; {num(lab, g, 3)} as the forecast counts it (each payment capped at {num(cap(), g, 3)}), which is the level “{level['fr']}” ({level['en']}). "
+            + ("The forecast agrees." if right else "The forecast is wrong here.") if g == "en" else
+            f"Dans vos données : {num(real, g, 3)} réellement encaissés ; {num(lab, g, 3)} selon le calcul de la prévision (chaque paiement plafonné à {num(cap(), g, 3)}), soit le niveau « {level['fr']} ». "
+            + ("La prévision est d'accord." if right else "La prévision se trompe ici.")))
     gap = res["prediction"] - lab
     return both(lambda g: (
-        f"SQL Server: {num(real, g, 3)} really received; {num(lab, g, 3)} as the lab counts it (each payment capped at {num(cap(), g, 3)}). "
-        f"Gap between the model and that figure: {'+' if gap > 0 else ''}{num(gap, g, 3)} ({pct(gap / lab, g, 1, True)})." if g == "en" else
-        f"SQL Server : {num(real, g, 3)} réellement encaissés ; {num(lab, g, 3)} selon le calcul du lab (chaque paiement plafonné à {num(cap(), g, 3)}). "
-        f"Écart entre le modèle et ce chiffre : {'+' if gap > 0 else ''}{num(gap, g, 3)} ({pct(gap / lab, g, 1, True)})."))
+        f"In your data: {num(real, g, 3)} really received; {num(lab, g, 3)} as the forecast counts it (each payment capped at {num(cap(), g, 3)}). "
+        f"Gap between the forecast and that figure: {'+' if gap > 0 else ''}{num(gap, g, 3)} ({pct(gap / lab, g, 1, True)})." if g == "en" else
+        f"Dans vos données : {num(real, g, 3)} réellement encaissés ; {num(lab, g, 3)} selon le calcul de la prévision (chaque paiement plafonné à {num(cap(), g, 3)}). "
+        f"Écart entre la prévision et ce chiffre : {'+' if gap > 0 else ''}{num(gap, g, 3)} ({pct(gap / lab, g, 1, True)})."))
 
 
 def explain(key: str, res: dict) -> dict:
     d, ctx, used = res["details"], res["context"], res["inputs"]
     when = lambda g: f"{ctx['day_label'][g]}" if ctx.get("day_label") else ("this day" if g == "en" else "ce jour")
-    seen = {"en": " Most past periods were used to train the model, so on a past period this is not an independent test.",
-            "fr": " La plupart des périodes passées ont servi à entraîner le modèle : sur une période passée, ce n'est donc pas un test indépendant."}
+    seen = {"en": " The system learned from most past periods, so a past period is not a true test of it.",
+            "fr": " Le système a appris de la plupart des périodes passées : une période passée n'est donc pas un vrai test."}
     simulated = {"en": " You typed or changed inputs: this is a simulation, not a check against the real period.",
                  "fr": " Vous avez saisi ou modifié des entrées : c'est une simulation, pas une vérification sur la période réelle."}
     tail = lambda g: simulated[g] if res["simulation"] else "" if ctx.get("forecast") else seen[g]
     if key == "busy_slot":
         def text(g):
             slot = ctx["slot"][g] if ctx.get("slot") else f"{used['Tranche_horaire']} h"
-            s = (f"The model says the slot {slot} of {when(g)} is “{res['prediction']}” ({d['class_en']}): {d['busy_neighbours']} of the {d['neighbours']} most similar slots it remembers were busy "
+            s = (f"The system says the slot {slot} of {when(g)} is “{res['prediction']}” ({d['class_en']}): {d['busy_neighbours']} of the {d['neighbours']} most similar slots it remembers were busy "
                  f"(busy = more than {BUSY_ABOVE:g} payments in the 2 hours). " if g == "en" else
-                 f"Le modèle dit que la tranche {slot} du {when(g)} est « {res['prediction']} » : {d['busy_neighbours']} des {d['neighbours']} tranches les plus ressemblantes qu'il a en mémoire étaient chargées "
+                 f"Le système dit que la tranche {slot} du {when(g)} est « {res['prediction']} » : {d['busy_neighbours']} des {d['neighbours']} tranches les plus ressemblantes qu'il a en mémoire étaient chargées "
                  f"(chargée = plus de {BUSY_ABOVE:g} paiements sur les 2 heures). ")
             s += (f"It looked at: {num(used['Hier'], g, 0)} payments in the same slot the day before, {num(used['Sem_derniere'], g, 0)} one week before, {num(used['Moy_4_sem'], g, 1)} on average over the 4 weeks before."
                   if g == "en" else
                   f"Il a regardé : {num(used['Hier'], g, 0)} paiements sur la même tranche la veille, {num(used['Sem_derniere'], g, 0)} une semaine avant, {num(used['Moy_4_sem'], g, 1)} en moyenne sur les 4 semaines précédentes.")
             if ctx.get("training_rule_used_for"):
-                s += (" For " + ", ".join(ctx["training_rule_used_for"]) + ", SQL Server has no value (closed day): the lab's rule gave the training median." if g == "en" else
-                      " Pour " + ", ".join(ctx["training_rule_used_for"]) + ", SQL Server n'a pas de valeur (jour fermé) : la règle du lab a donné la médiane d'entraînement.")
+                s += (" For " + ", ".join(ctx["training_rule_used_for"]) + ", Your data has no value (closed day): the standard rule used the usual value." if g == "en" else
+                      " Pour " + ", ".join(ctx["training_rule_used_for"]) + ", SQL Server n'a pas de valeur (jour fermé) : la règle standard a utilisé la valeur habituelle.")
             if res["confidence"] < 0.6:
                 s += " The vote is close: treat it as a signal, not a certainty." if g == "en" else " Le vote est serré : à prendre comme un signal, pas comme une certitude."
             return s + tail(g)
@@ -535,33 +535,33 @@ def explain(key: str, res: dict) -> dict:
         def text(g):
             lo, hi = LEVEL_LIMITS
             part = ctx["part"][g] if ctx.get("part") else PARTS[used["Partie"]][0][g]
-            return ((f"The model classes {part} of {when(g)} as “{res['prediction']}” ({d['class_en']}) with {pct(res['confidence'], g, 0)} confidence, from {num(used['Nb_paiements'], g, 0)} payments. "
+            return ((f"The system classes {part} of {when(g)} as “{res['prediction']}” ({d['class_en']}) with {pct(res['confidence'], g, 0)} confidence, from {num(used['Nb_paiements'], g, 0)} payments. "
                      f"Low means up to {num(lo, g, 0)}, medium up to {num(hi, g, 0)}, high above. The level depends mostly on the number of payments of the period itself: "
-                     "the model qualifies a period whose payments are known, it does not forecast one." if g == "en" else
-                     f"Le modèle classe {part} du {when(g)} en « {res['prediction']} » avec {pct(res['confidence'], g, 0)} de confiance, à partir de {num(used['Nb_paiements'], g, 0)} paiements. "
+                     "the system qualifies a period whose payments are known, it does not forecast one." if g == "en" else
+                     f"Le système classe {part} du {when(g)} en « {res['prediction']} » avec {pct(res['confidence'], g, 0)} de confiance, à partir de {num(used['Nb_paiements'], g, 0)} paiements. "
                      f"Faible = jusqu'à {num(lo, g, 0)}, moyen = jusqu'à {num(hi, g, 0)}, fort au-delà. Le niveau dépend surtout du nombre de paiements de la période elle-même : "
-                     "le modèle qualifie une période dont les paiements sont connus, il ne la prévoit pas.") + tail(g))
+                     "le système qualifie une période dont les paiements sont connus, il ne la prévoit pas.") + tail(g))
     elif key == "daily_collections":
         def text(g):
-            s = (f"The model estimates {num(res['prediction'], g, 3)} collected from customers on {when(g)}, from {num(used['Nb_paiements'], g, 0)} payments, "
+            s = (f"The system estimates {num(res['prediction'], g, 3)} collected from customers on {when(g)}, from {num(used['Nb_paiements'], g, 0)} payments, "
                  f"{pct(used['Part_anonymes'], g, 0)} anonymous customers and {pct(used['Part_mode_connu'], g, 0)} of payments with a recorded method. "
-                 f"Payments above {num(cap(), g, 3)} count as {num(cap(), g, 3)} in the lab, so this is not the full cash of a day with large payments. "
-                 f"Average error in the lab: {num(METRICS[key][0]['mae'], g, 0)}." if g == "en" else
-                 f"Le modèle estime {num(res['prediction'], g, 3)} encaissés auprès des clients le {when(g)}, à partir de {num(used['Nb_paiements'], g, 0)} paiements, "
+                 f"Payments above {num(cap(), g, 3)} count as {num(cap(), g, 3)} here, so this is not the full cash of a day with large payments. "
+                 f"Average error observed: {num(METRICS[key][0]['mae'], g, 0)}." if g == "en" else
+                 f"Le système estime {num(res['prediction'], g, 3)} encaissés auprès des clients le {when(g)}, à partir de {num(used['Nb_paiements'], g, 0)} paiements, "
                  f"{pct(used['Part_anonymes'], g, 0)} de clients anonymes et {pct(used['Part_mode_connu'], g, 0)} de paiements avec un mode renseigné. "
-                 f"Les paiements au-dessus de {num(cap(), g, 3)} comptent pour {num(cap(), g, 3)} dans le lab : ce n'est donc pas toute la caisse d'un jour à gros paiements. "
-                 f"Erreur moyenne dans le lab : {num(METRICS[key][0]['mae'], g, 0)}.")
+                 f"Les paiements au-dessus de {num(cap(), g, 3)} comptent pour {num(cap(), g, 3)} ici : ce n'est donc pas toute la caisse d'un jour à gros paiements. "
+                 f"Erreur moyenne constatée : {num(METRICS[key][0]['mae'], g, 0)}.")
             if res.get("outside_training_range"):
-                s += " The result is outside what the model saw in training: low reliability." if g == "en" else " Le résultat sort de ce que le modèle a vu à l'entraînement : fiabilité faible."
+                s += " The result is outside what the system has seen before: low reliability." if g == "en" else " Le résultat sort de ce que le système a déjà vu : fiabilité faible."
             return s + tail(g)
     else:
         def text(g):
             grp = GROUPS[d["cluster"]]
             method = d["method"][g] if d.get("method") else str(used["PaymentMode_Id"])
-            return (f"The model places this payment in the group “{grp[0]['en']}”: amount {num(used['Amount'], g, 3)}, document “{used['Type_piece']}”, method {method}. "
-                    f"In the training data this group holds {num(grp[2], g, 0)} payments, {num(grp[1], g, 2)} on average. "
+            return (f"The system places this payment in the group “{grp[0]['en']}”: amount {num(used['Amount'], g, 3)}, document “{used['Type_piece']}”, method {method}. "
+                    f"In the past payments studied, this group holds {num(grp[2], g, 0)} payments, {num(grp[1], g, 2)} on average. "
                     "Most payments have no recorded method, so for them the group only says whether the amount is small or large." if g == "en" else
-                    f"Le modèle place ce paiement dans le groupe « {grp[0]['fr']} » : montant {num(used['Amount'], g, 3)}, pièce « {used['Type_piece']} », mode {method}. "
-                    f"Dans les données d'entraînement, ce groupe compte {num(grp[2], g, 0)} paiements, de {num(grp[1], g, 2)} en moyenne. "
+                    f"Le système place ce paiement dans le groupe « {grp[0]['fr']} » : montant {num(used['Amount'], g, 3)}, pièce « {used['Type_piece']} », mode {method}. "
+                    f"Dans les paiements passés étudiés, ce groupe compte {num(grp[2], g, 0)} paiements, de {num(grp[1], g, 2)} en moyenne. "
                     "La plupart des paiements n'ont pas de mode renseigné : pour eux, le groupe dit seulement si le montant est petit ou gros.")
     return both(text)

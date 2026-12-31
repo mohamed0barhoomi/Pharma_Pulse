@@ -12,7 +12,8 @@ from sklearn.model_selection import train_test_split
 from app.ml import custmodels as c
 from app.ml import features, registry
 
-KEY = "late_payment"
+KEY = "late_or_not"
+KEYS = ("late_or_not", "days_late", "delay_level")
 
 
 @pytest.fixture(scope="module")
@@ -30,8 +31,10 @@ def test_files_are_the_delivered_ones(delivery):
 
 def test_card_is_on_the_customers_page():
     cards = registry.catalogue("customers")
-    assert cards[0]["key"] == KEY and cards[0]["status"] == "ready" and [m["status"] for m in cards[1:]] == ["reserved"]
-    assert len(registry.SPECS[KEY]["features"]) == 17 and "prev_late_rate" not in registry.SPECS[KEY]["features"]
+    assert tuple(m["key"] for m in cards[:3]) == KEYS and all(m["status"] == "ready" for m in cards[:3]) and [m["status"] for m in cards[3:]] == ["reserved"]
+    assert len({m["title"]["en"] for m in cards[:3]}) == 3 and [m["task"] for m in cards[:3]] == ["classification", "regression", "classification"]
+    for k in KEYS:
+        assert len(registry.SPECS[k]["features"]) == 17 and "prev_late_rate" not in registry.SPECS[k]["features"]
 
 
 def test_same_answers_as_the_delivered_examples(delivery):
@@ -45,6 +48,10 @@ def test_same_answers_as_the_delivered_examples(delivery):
         assert int(d["late"]) == r.prediction_en_retard and d["late_probability"] == pytest.approx(r.probabilite_en_retard, abs=0.0006)
         assert ["a_temps", "petit_retard", "grand_retard"][d["level"]] == r.prediction_classe
         assert d["days_late"] >= 0
+        # each card shows the answer of its own model, the same as above
+        assert features.run("days_late", c.RECORD, v)["prediction"] == d["days_late"]
+        assert features.run("late_or_not", c.RECORD, v)["prediction_label"] == c.LATE[int(d["late"])]
+        assert features.run("delay_level", c.RECORD, v)["prediction_label"] == c.LEVEL[d["level"]]
         done += 1
     assert done >= 6
 

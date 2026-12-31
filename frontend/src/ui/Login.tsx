@@ -5,7 +5,7 @@ import { ui } from "../i18n";
 import { Logo } from "./Shell";
 
 const PILLS: [any, string, string, string][] = [
-  [DatabaseZap, "#0e9f8e", "Live SQL Server", "SQL Server en direct"], [BarChart3, "#3b6fd9", "Business Intelligence", "Business Intelligence"], [BrainCircuit, "#7c5ce0", "Machine learning", "Machine learning"],
+  [DatabaseZap, "#0e9f8e", "Live data", "Données en direct"], [BarChart3, "#3b6fd9", "Dashboards", "Tableaux de bord"], [BrainCircuit, "#7c5ce0", "Forecasts", "Prévisions"],
   [Sparkles, "#e05c97", "Rafik assistant", "Assistant Rafik"], [Languages, "#f2a93b", "English · Français", "English · Français"], [ShieldCheck, "#1f9d6b", "Stays on this PC", "Reste sur ce PC"],
 ];
 

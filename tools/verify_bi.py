@@ -18,8 +18,8 @@ from app.bi import pages  # noqa: E402
 from app.store import store  # noqa: E402
 
 KPI = {  # page -> {kpi id: DAX measure}
-    "overview": {"cust_p1": "Customer Alerts Critical", "cust_p2": "Customer Alerts High", "overdue": "Urgent Customer Overdue", "sup_p1": "Supplier Alerts Critical",
-                 "sup_p2": "Supplier Alerts High", "low_stock": "Low Stock Products", "week_revenue": "Weekly Revenue HT", "week_change": "Weekly Revenue Change %"},
+    "overview": {  # cust_p1, cust_p2, overdue and sup_p1 are no longer shown as cards (removed on request)
+                 "low_stock": "Low Stock Products"},
     "sales": {"revenue": "Sales Revenue HT", "revenue_change": "Revenue Month Change %", "n_sales": "Number of Sales", "units": "Quantity Sold",
               "avg_sale": "Average Sale Amount", "avg_sale_change": "Average Sale Month Change %"},
     "payments": {"received_change": "Received Month Change %", "incoming": "Incoming Payments", "outgoing": "Outgoing Payments", "transactions": "Number of Transactions",
@@ -69,7 +69,8 @@ m = store.model()
 ok = bad = 0
 for (name, p, flt), res in zip(index, results):
     row = (res[0] if isinstance(res, list) else res) if res else {}
-    mine = {k["id"]: k["value"] for k in pages.build(p, flt, m)["kpis"]}
+    page = pages.build(p, flt, m)
+    mine = {k["id"]: k["value"] for k in page["kpis"] + (page.get("pulse") or [])}
     for kid in KPI[p]:
         pbi, web = row.get(f"[{kid}]"), mine[kid]
         same = (pbi is None and (web is None or web == 0)) or (pbi is not None and web is not None and abs(float(pbi) - float(web)) <= 1e-6 * max(1.0, abs(float(pbi))))

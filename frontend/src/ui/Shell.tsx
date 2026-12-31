@@ -1,4 +1,4 @@
-import { Activity, ChevronRight, CreditCard, DatabaseZap, LogOut, Moon, Settings2, Sparkles, Sun, Tag, TrendingUp, Truck, Users, Wallet } from "lucide-react";
+import { Activity, ChevronRight, CreditCard, DatabaseZap, LogOut, Moon, Package, Settings2, Sparkles, Sun, Tag, TrendingUp, Truck, Users, Wallet } from "lucide-react";
 import RafikMark from "./RafikMark";
 import type { ReactNode } from "react";
 import { NavLink, useLocation } from "react-router-dom";
@@ -8,7 +8,7 @@ import { timeLabel } from "../fmt";
 import { useApp } from "../state";
 import { toggleTheme, useTheme } from "../theme";
 
-const ICONS: Record<string, any> = { activity: Activity, "trending-up": TrendingUp, "credit-card": CreditCard, truck: Truck, tag: Tag, wallet: Wallet, users: Users };
+const ICONS: Record<string, any> = { activity: Activity, "trending-up": TrendingUp, "credit-card": CreditCard, truck: Truck, tag: Tag, wallet: Wallet, users: Users, package: Package };
 
 export function Logo({ size = 34 }: { size?: number }) {
   return <img src="/logo.svg" width={size} height={size} alt="" />;
@@ -19,9 +19,9 @@ function SyncPill() {
   const state = !sync.connected ? "reconnecting" : sync.state === "live" ? "live" : sync.state === "offline" ? "offline" : "starting";
   return (
     <span className={`sync sync-${state} pop-wrap`} tabIndex={0} data-sync={state} data-version={sync.version}>
-      <i className="dot" /><DatabaseZap size={14} /><b>{t(state)}</b><span className="sync-sql">SQL Server</span>
+      <i className="dot" /><DatabaseZap size={14} /><b>{t(state)}</b><span className="sync-sql">{t("data_source")}</span>
       <span className="pop pop-left" role="tooltip">
-        <b>{t(state)}</b>{state === "live" ? t("sync_tip_live") : sync.error || ""}
+        <b>{t(state)}</b>{state === "live" ? t("sync_tip_live") : sync.error ? t("db_offline") : ""}
         <i>{t("last_check")} : {timeLabel(sync.lastCheck, lang)}</i>
         <i>{t("last_change")} : {sync.lastChange ? timeLabel(sync.lastChange, lang) : t("none_yet")}</i>
         <i>{t("data_version")} : {sync.version}</i>
@@ -36,7 +36,7 @@ function PulseCard() {
   const cls = !sync.connected || sync.state === "starting" ? "wait" : sync.state === "live" ? "ok" : "ko";
   return (
     <div className="pulse-card">
-      <header><span><Activity size={14} /> SQL Server</span><b className={cls}>{t(!sync.connected ? "reconnecting" : sync.state === "live" ? "live" : sync.state === "offline" ? "offline" : "starting")}</b></header>
+      <header><span><Activity size={14} /> {t("data_source")}</span><b className={cls}>{t(!sync.connected ? "reconnecting" : sync.state === "live" ? "live" : sync.state === "offline" ? "offline" : "starting")}</b></header>
       <svg className={`ecg ${cls}`} viewBox="0 0 200 22" preserveAspectRatio="none" aria-hidden="true"><path className="trace" d="M0,12 H52 l5,-3 5,3 h10 l4,7 6,-18 6,16 4,-5 h16 l6,-4 6,4 H200" /><path d="M0,12 H52 l5,-3 5,3 h10 l4,7 6,-18 6,16 4,-5 h16 l6,-4 6,4 H200" pathLength={200} /></svg>
       <small>{t("data_version")} {sync.version} · {t("last_check").toLowerCase()} {timeLabel(sync.lastCheck, lang)}</small>
     </div>

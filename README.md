@@ -1,15 +1,112 @@
 # PharmaPulse
 
-The BI Pharma dashboard as a live website: the 7 Power BI pages, the ML models inside their business pages,
-the Rafik assistant on every page, and automatic sync with SQL Server. It runs only on this PC.
+The BI Pharma dashboard as a live website: the Power BI pages plus a Stock page, the ML models inside their business pages,
+the Rafik assistant on every page, and automatic sync with SQL Server. It runs on your own PC, with your own SQL Server.
 
-## 1. Start
+## 1. Install and start
 
-Double-click **`start.bat`**. It opens http://localhost:8000. Keep the black window open; close it to stop.
+### 1.1 What you need (one time)
 
-- First visit: the site asks you to **choose a password** (8 characters or more). After that it asks for it at sign-in.
-- SQL Server must be running. The site uses your Windows login; no database password is stored anywhere.
-- To forget the password: stop the site, delete `backend/data/auth.json`, start again.
+| Program | Version | Where |
+|---|---|---|
+| Windows | 10 or 11 | |
+| SQL Server | 2017 or newer, any edition (Express and Developer are free) | https://www.microsoft.com/sql-server/sql-server-downloads |
+| SSMS (optional, to look at the data) | any | https://aka.ms/ssms |
+| ODBC Driver for SQL Server | 17 or 18 (often already installed with SSMS) | https://aka.ms/odbc18 |
+| Python | 3.11 or newer, with "Add python.exe to PATH" ticked | https://www.python.org/downloads/ |
+| Node.js | 20.19 or newer | https://nodejs.org |
+| Git | any | https://git-scm.com |
+
+### 1.2 The five steps
+
+1. **Get the code**
+
+       git clone https://github.com/mohamed0barhoomi/Pharma_Pulse.git
+       cd Pharma_Pulse
+       git checkout projet-final-na9es-hana
+
+2. **Create your settings file**: copy `.env.example` to `.env` (same folder) and open `.env` with Notepad.
+   - `SQL_SERVER=` : the name of **your** SQL Server, exactly as you type it in the "Server name" box of SSMS
+     (for example `localhost`, `localhost\SQLEXPRESS` or `(localdb)\MSSQLLocalDB`).
+   - Leave `SQL_USER=` and `SQL_PASSWORD=` empty if SSMS connects with "Windows Authentication" (the usual case).
+     Fill them only if you sign in with a SQL Server login and password.
+   - `.env` is never sent to GitHub. Do not share it.
+
+3. **Get the data pack** (see 1.3) and put it in the folder `database/data`.
+
+4. **Create the databases**: double-click **`setup_database.bat`**. In about one minute it creates the three databases
+   on your SQL Server, loads the data, adds the relationships and the read-only user, and checks that every table is
+   identical to the original. It prints `identical to the data pack` for each database.
+
+5. **Start the platform**: double-click **`start.bat`**. The first start installs the Python packages and builds the
+   website (a few minutes, one time). Then it opens http://localhost:8000. Keep the black window open; close it to stop.
+   - First visit: the site asks you to **choose a password** (8 characters or more). After that it asks for it at sign-in.
+   - To forget the password: stop the site, delete `backend/data/auth.json`, start again.
+
+Rafik (the assistant) needs a Claude API key: see part 2. Everything else works without it.
+
+### 1.3 Database
+
+The platform reads three SQL Server databases. Nothing is tied to one PC: the server, the login and the database names
+are read from `.env`.
+
+| Name in `.env` | Default name | Content |
+|---|---|---|
+| `DB_SALES` | `DW_Sale_Vente` | sales warehouse: 7 tables, 6 relationships, 1 view |
+| `DB_PAYMENTS` | `DW_Payment` | payments warehouse: 6 tables, 5 relationships |
+| `DB_STAGING` | `SA_DB_Pharma` | staging data: 11 tables, 12 relationships, 7 views |
+
+Files in the folder `database/`:
+
+| File | What it does |
+|---|---|
+| `sql/00_create_databases.sql` | creates the three empty databases |
+| `sql/10_`, `20_`, `30_..._tables.sql` | tables, primary keys, default values, checks, indexes |
+| `sql/11_`, `21_`, `31_..._relationships.sql` | foreign keys and views (run after the data is loaded) |
+| `sql/90_readonly_user.sql` | the read-only user the website reads through |
+| `manifest.json` | the list of tables with their number of rows and a fingerprint, used to check the load |
+| `data/` | the **data pack**: one compressed file per table (276,229 rows, about 7 MB) |
+
+**The data pack is not on GitHub**, because it holds real business data of a company. Ask the project owner for
+`pharmapulse-data.zip` and unzip it so that you get `database/data/sales`, `database/data/payments` and `database/data/staging`.
+
+Commands (in a terminal opened in the project folder; `setup_database.bat` accepts the same options):
+
+    python tools/setup_database.py            create and load the three databases
+    python tools/setup_database.py --check    change nothing, only say if the databases match the data pack
+    python tools/setup_database.py --rebuild  delete the databases created by this tool, then create them again
+
+Safety: a database that already exists and was not created by this tool is **never changed and never deleted**. If the
+names are already used on your server, choose other names in `.env` (`DB_SALES`, `DB_PAYMENTS`, `DB_STAGING`).
+
+For the project owner only: `python tools/export_database.py` writes the SQL scripts and the data pack again from the
+databases named in `.env`. It only reads SQL Server.
+
+### 1.4 If something goes wrong
+
+| Message | What to do |
+|---|---|
+| `cannot connect to SQL Server` | Check `SQL_SERVER` in `.env` (same text as in SSMS). Check that the service "SQL Server" is running (Windows, Services). |
+| `No SQL Server ODBC driver is installed` | Install "ODBC Driver 18 for SQL Server" (link in 1.1). |
+| `Login failed for user` | Empty `SQL_USER` and `SQL_PASSWORD` to use your Windows account, or correct them. |
+| `CREATE DATABASE permission denied` | Your SQL Server account must be an administrator of the server (it is, if you installed SQL Server yourself). |
+| `the data pack is missing` | Do step 3. |
+| `... already exist(s) ... and was not created by this tool` | You already have these databases. Start the platform, or choose other names in `.env`. |
+| The site shows "data unavailable" | SQL Server is stopped, or `.env` was changed: run `setup_database.bat --check`. |
+| `Python 3.11 or newer is needed` / `Node.js is needed` | Install the program (1.1), close the window, start again. |
+| Port 8000 is busy | Close the other program, or type `set PHARMA_PORT=8010` before `start.bat`. |
+
+### 1.5 Without the .bat files (any system)
+
+    python -m venv .venv
+    .venv\Scripts\activate            (macOS / Linux: source .venv/bin/activate)
+    pip install -r backend/requirements.txt
+    python tools/setup_database.py
+    cd frontend && npm install && npm run build && cd ..
+    cd backend && python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+On macOS or Linux, SQL Server runs in Docker: set `SQL_SERVER=localhost,1433`, `SQL_USER=sa` and `SQL_PASSWORD=` (your
+password) in `.env`, and install the Microsoft ODBC driver for your system.
 
 ## 2. Rafik key
 
@@ -135,6 +232,16 @@ A conversation saved before Rafik's instructions change keeps its words: its hid
 - If Windows is set to "reduce motion", the animations are switched off. On a slow graphics card the site notices it and stops the moving background by itself.
 - The design lives in `frontend/src/app.css` (glass system), `frontend/src/ui/Aurora.tsx` (background) and `frontend/src/theme.ts` (light / dark). After a change, run `npx vite build` in `frontend`.
 
+### Stock page (added 31 December 2026, not in the Power BI report)
+
+An eighth page, `/stock`, built from the same stock movements (`DIM_STOCK`) and the same rules as the stock figures of the other pages:
+the quantity available of a product is the balance of its latest stock movement (the rule of the low-stock alert of the overview),
+units received and sold are the measures of the Suppliers page. It adds two definitions of its own: a product is *dormant* when it is in
+stock with no movement for 90 days (`core.DORMANT_DAYS`), and *days of stock left* = units in stock / (units sold in the last 30 days / 30).
+Its visuals carry the "Extra view" badge because they have no Power BI original. Stock levels are those of the last day with data and do not
+follow the period filter. The page keeps a reserved place for the stock models (three files were received, without the notebook that says
+what they predict, so they are not installed). `tests/test_stock_page.py` checks the page against the overview and Suppliers figures.
+
 ## 4. Live sync with SQL Server
 
 SQL Server is the only source of data. Nothing is copied to files.
@@ -232,7 +339,7 @@ Limits, told by Rafik (not corrected, as agreed; they were also shown on the car
 
 ### Customer late payment: the three models of the zip `Projet_ML_Parapharmacie` (Customers page, simulator)
 
-One card, "Will this invoice be paid late?", runs three XGBoost models on the same invoice: late or on time, about how many days late, and small delay (1 to 15 days) or big delay. The model files in `backend/models/clients` are the delivered ones, unchanged; the whole delivery is kept beside them in `livraison.zip`.
+Three cards, one per XGBoost model, take the same described invoice: "Will this invoice be paid late?" (late or on time), "How many days late will this invoice be paid?", and "Small or big delay for this invoice?" (on time, small delay of 1 to 15 days, or big delay). The model files in `backend/models/clients` are the delivered ones, unchanged; the whole delivery is kept beside them in `livraison.zip`.
 
 **It is a simulator, not linked to SQL Server.** The models were trained on a separate file of 632 invoices (`parapharmacie_paiements_2_dd.csv`) with columns the data warehouses do not hold: due date, credit limit, order channel, the customer's history of delays. So nothing is read from the database and nothing is guessed: you describe the invoice (17 values, with lists to choose from, or "Start from the usual values", which are the values the models themselves use for an empty cell), and the models answer. The share of earlier invoices paid late is computed from the two counts you type, as in the training file.
 
@@ -283,10 +390,11 @@ They read SQL Server but never write to it, and use their own temporary folder f
 `tools/verify_bi.py` compares every KPI with Power BI itself (open `BI_Pharma.pbip` in Power BI Desktop first):
 158 values under 7 filter combinations.
 
-## 7. What was changed on this PC
+## 7. What is added on the PC
 
-- SQL Server: one database user **`pharma_web_reader`** (no login, read-only, writes denied) in `DW_Sale_Vente`, `DW_Payment`
-  and `SA_DB_Pharma`. The website and Rafik read through it, so they cannot change your data.
+- SQL Server: one database user **`pharma_web_reader`** (no login, read-only, writes denied) in the three databases.
+  The website and Rafik read through it, so they cannot change the data. `setup_database.bat` creates it on a new PC;
+  on existing databases run `database/sql/90_readonly_user.sql` once.
   To remove it: `DROP USER pharma_web_reader` in each database. No table, column or row was changed.
 - Python environment: `%USERPROFILE%\.venvs\pharma-platform`.
 - The Power BI project, the notebooks and their CSV files were only read.

@@ -15,6 +15,7 @@ SOLD = {"VenteComptoir", "BonLivraison", "FactureClient"}   # 'Units Sold (stock
 # settings kept as measures in Power BI (folder "Settings")
 PAYMENT_TERMS, MIN_ALERT_BALANCE, SMALL_BALANCE_LIMIT = 30, 10, 250
 LOW_STOCK_THRESHOLD, TOP_SUPPLIER_LIMIT, RETENTION_TARGET, DEPENDENCY_THRESHOLD = 3, 0.30, 0.50, 0.50
+DORMANT_DAYS = 90                                 # Stock page: a product in stock with no movement for this long is 'dormant'
 # Upper limit raised from 110% to 115% on 23 December 2026, at the owner's request. Power BI's own setting
 # ('Bought vs Sold High %') stays at 110% until it is changed there too: the figure is the same, only the colour can differ.
 BOUGHT_SOLD_LOW, BOUGHT_SOLD_HIGH = 0.9, 1.15
@@ -277,6 +278,23 @@ class Model:
         low = low.rename(columns={"CurrentBalance": "qty"}).sort_values(["sold30", "qty"], ascending=[False, True]).reset_index(drop=True)
         self._cache[key] = low
         return low
+
+    def stock_levels(self) -> pd.DataFrame:
+        """Every catalogue product that has a stock movement: quantity available (balance of its latest movement, the rule of low_stock),
+        date of that movement, days without movement, and units sold in the last 30 days."""
+        key = "stock_levels"
+        if key in self._cache:
+            return self._cache[key]
+        st = self.st[self.st.ProductId.isin(self.products.ProductKey)]
+        lv = st.loc[st.groupby("ProductId").StockKey.idxmax(), ["ProductId", "Libelle", "Famille", "Marque", "CurrentBalance", "date"]]
+        lv = lv[lv.CurrentBalance.notna()].rename(columns={"CurrentBalance": "qty", "date": "last_move"})
+        win = st[(st.date >= self.asof - pd.Timedelta(days=29)) & (st.date <= self.asof) & st.DocumentType.isin(SOLD)]
+        sold = (-win.groupby("ProductId").Quantity.sum()).rename("sold30")
+        lv = lv.merge(sold, left_on="ProductId", right_index=True, how="left").fillna({"sold30": 0.0})
+        lv["idle"] = (self.asof - lv.last_move).dt.days.clip(lower=0)
+        lv = lv.reset_index(drop=True)
+        self._cache[key] = lv
+        return lv
 
     def weekly(self) -> pd.DataFrame:
         """Revenue per 'Week Ending' (7-day blocks counted back from Data As Of) and week-on-week %."""

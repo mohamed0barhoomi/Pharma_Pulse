@@ -9,11 +9,17 @@ Usage: python tools/sync_test.py [seconds to hold, default 20]
 import sys
 import time
 
+from pathlib import Path
+
 import pyodbc
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
+from app import db                      # noqa: E402  (connection settings come from .env)
+from app.config import settings         # noqa: E402
 
 HOLD = int(sys.argv[1]) if len(sys.argv) > 1 else 20
 FP = "SELECT COUNT_BIG(*), CHECKSUM_AGG(BINARY_CHECKSUM(*)) FROM dbo.DIM_TRANSACTION"
-cn = pyodbc.connect("DRIVER={ODBC Driver 17 for SQL Server};SERVER=localhost;DATABASE=DW_Payment;Trusted_Connection=yes", autocommit=True, timeout=60)
+cn = pyodbc.connect(db.connection_string(settings.db_payments), autocommit=True, timeout=60)
 cur = cn.cursor()
 before = tuple(cur.execute(FP).fetchone())
 key, paid, a, b = cur.execute("SELECT TOP 1 TransactionKey, IsPayed, IsDestocked, IsRestocked FROM dbo.DIM_TRANSACTION WHERE IsPayed = 1 AND IsDestocked = 1 ORDER BY TransactionKey DESC").fetchone()

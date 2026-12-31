@@ -8,7 +8,7 @@ from app.sync import watcher
 def test_every_page_table_is_watched(client):
     watched = {(t["database"], t["table"]) for t in client.get("/api/sync/status").json()["tables"]}
     assert watched == set(physical_tables()) and len(watched) == 19
-    assert set(PAGE_DATASETS) == {"overview", "sales", "payments", "suppliers", "pricing", "cash", "customers"}
+    assert set(PAGE_DATASETS) == {"overview", "sales", "payments", "suppliers", "pricing", "cash", "customers", "stock"}
     for page, keys in PAGE_DATASETS.items():
         assert keys and set(keys) <= set(DATASETS), page
 

@@ -19,7 +19,7 @@ const Waiting = () => (
     <div className="sk-row">{[0, 1].map((i) => <div key={i} className="sk sk-chart" />)}</div></div></div>
 );
 
-const PAGES = ["sales", "payments", "suppliers", "pricing", "cash", "customers"];
+const PAGES = ["sales", "payments", "suppliers", "pricing", "cash", "customers", "stock"];
 
 /** Safety net: if one page fails to draw, the rest of the site stays up and the page can be reopened. */
 class PageGuard extends Component<{ children: ReactNode }, { failed: boolean }> {

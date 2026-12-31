@@ -1,0 +1,1301 @@
+{
+ "databases": [
+  {
+   "logical": "sales",
+   "default_name": "DW_Sale_Vente",
+   "collation": "SQL_Latin1_General_CP1_CI_AS",
+   "tables": [
+    {
+     "schema": "dbo",
+     "table": "DIM_COMPANY",
+     "order_by": "[CompanyKey]",
+     "identity": false,
+     "columns": [
+      {
+       "name": "CompanyKey",
+       "type": "int"
+      },
+      {
+       "name": "CompanyCode",
+       "type": "nvarchar"
+      },
+      {
+       "name": "CompanyName",
+       "type": "nvarchar"
+      },
+      {
+       "name": "CompanyType",
+       "type": "nvarchar"
+      },
+      {
+       "name": "Ville",
+       "type": "nvarchar"
+      },
+      {
+       "name": "Pays",
+       "type": "nvarchar"
+      }
+     ],
+     "rows": 156,
+     "checksum": 1240265877
+    },
+    {
+     "schema": "dbo",
+     "table": "DIM_DATE",
+     "order_by": "[DateKey]",
+     "identity": false,
+     "columns": [
+      {
+       "name": "DateKey",
+       "type": "int"
+      },
+      {
+       "name": "FullDate",
+       "type": "date"
+      },
+      {
+       "name": "Day",
+       "type": "tinyint"
+      },
+      {
+       "name": "DayOfWeek",
+       "type": "tinyint"
+      },
+      {
+       "name": "DayName",
+       "type": "nvarchar"
+      },
+      {
+       "name": "WeekNumber",
+       "type": "tinyint"
+      },
+      {
+       "name": "Month",
+       "type": "tinyint"
+      },
+      {
+       "name": "MonthName",
+       "type": "nvarchar"
+      },
+      {
+       "name": "Quarter",
+       "type": "tinyint"
+      },
+      {
+       "name": "Year",
+       "type": "smallint"
+      },
+      {
+       "name": "IsWeekend",
+       "type": "bit"
+      }
+     ],
+     "rows": 242,
+     "checksum": 1967950382
+    },
+    {
+     "schema": "dbo",
+     "table": "DIM_DOCUMENT",
+     "order_by": "[DocumentKey]",
+     "identity": false,
+     "columns": [
+      {
+       "name": "DocumentKey",
+       "type": "int"
+      },
+      {
+       "name": "DocumentNumber",
+       "type": "nvarchar"
+      },
+      {
+       "name": "State",
+       "type": "int"
+      },
+      {
+       "name": "DocumentType",
+       "type": "nvarchar"
+      },
+      {
+       "name": "IsDelivered",
+       "type": "bit"
+      }
+     ],
+     "rows": 12486,
+     "checksum": 1199889274
+    },
+    {
+     "schema": "dbo",
+     "table": "DIM_PRODUCT",
+     "order_by": "[ProductKey]",
+     "identity": false,
+     "columns": [
+      {
+       "name": "ProductKey",
+       "type": "int"
+      },
+      {
+       "name": "ProductCode",
+       "type": "nvarchar"
+      },
+      {
+       "name": "Libelle",
+       "type": "nvarchar"
+      },
+      {
+       "name": "Famille",
+       "type": "nvarchar"
+      },
+      {
+       "name": "Marque",
+       "type": "nvarchar"
+      },
+      {
+       "name": "Unite",
+       "type": "nvarchar"
+      },
+      {
+       "name": "QuantiteAlerte",
+       "type": "decimal"
+      }
+     ],
+     "rows": 7792,
+     "checksum": 652683774
+    },
+    {
+     "schema": "dbo",
+     "table": "DIM_STOCK",
+     "order_by": "[StockKey]",
+     "identity": false,
+     "columns": [
+      {
+       "name": "StockKey",
+       "type": "int"
+      },
+      {
+       "name": "Stock_Id",
+       "type": "int"
+      },
+      {
+       "name": "StockName",
+       "type": "nvarchar"
+      },
+      {
+       "name": "Location",
+       "type": "nvarchar"
+      },
+      {
+       "name": "MovementDate",
+       "type": "datetime2"
+      },
+      {
+       "name": "DateKey",
+       "type": "int"
+      },
+      {
+       "name": "ProductId",
+       "type": "int"
+      },
+      {
+       "name": "DocumentId",
+       "type": "int"
+      },
+      {
+       "name": "UserId",
+       "type": "int"
+      },
+      {
+       "name": "Quantity",
+       "type": "decimal"
+      },
+      {
+       "name": "CurrentBalance",
+       "type": "decimal"
+      },
+      {
+       "name": "Description",
+       "type": "nvarchar"
+      },
+      {
+       "name": "FactType",
+       "type": "varchar"
+      },
+      {
+       "name": "MovementCount",
+       "type": "int"
+      },
+      {
+       "name": "MovementId",
+       "type": "int"
+      }
+     ],
+     "rows": 49609,
+     "checksum": -1402146611
+    },
+    {
+     "schema": "dbo",
+     "table": "DIM_USER",
+     "order_by": "[UserKey]",
+     "identity": false,
+     "columns": [
+      {
+       "name": "UserKey",
+       "type": "int"
+      },
+      {
+       "name": "UserName",
+       "type": "nvarchar"
+      },
+      {
+       "name": "FullName",
+       "type": "nvarchar"
+      }
+     ],
+     "rows": 7,
+     "checksum": 340572905
+    },
+    {
+     "schema": "dbo",
+     "table": "FACT_SALES_STOCK",
+     "order_by": null,
+     "identity": false,
+     "columns": [
+      {
+       "name": "FactType",
+       "type": "varchar"
+      },
+      {
+       "name": "SalesLineId",
+       "type": "int"
+      },
+      {
+       "name": "StockMovementId",
+       "type": "int"
+      },
+      {
+       "name": "ProductKey",
+       "type": "int"
+      },
+      {
+       "name": "DateKey",
+       "type": "int"
+      },
+      {
+       "name": "DocumentKey",
+       "type": "int"
+      },
+      {
+       "name": "UserKey",
+       "type": "int"
+      },
+      {
+       "name": "StockKey",
+       "type": "int"
+      },
+      {
+       "name": "CompanyKey",
+       "type": "int"
+      },
+      {
+       "name": "SalesQuantity",
+       "type": "decimal"
+      },
+      {
+       "name": "PrixHt",
+       "type": "decimal"
+      },
+      {
+       "name": "PrixTtc",
+       "type": "decimal"
+      },
+      {
+       "name": "DiscountAmount",
+       "type": "decimal"
+      },
+      {
+       "name": "PrixTotalHt",
+       "type": "decimal"
+      },
+      {
+       "name": "TotalTva",
+       "type": "decimal"
+      },
+      {
+       "name": "PrixTotalTtc",
+       "type": "decimal"
+      },
+      {
+       "name": "MovementQuantity",
+       "type": "decimal"
+      },
+      {
+       "name": "CurrentBalance",
+       "type": "decimal"
+      },
+      {
+       "name": "MovementCount",
+       "type": "int"
+      }
+     ],
+     "rows": 18634,
+     "checksum": 2110605945
+    }
+   ]
+  },
+  {
+   "logical": "payments",
+   "default_name": "DW_Payment",
+   "collation": "SQL_Latin1_General_CP1_CI_AS",
+   "tables": [
+    {
+     "schema": "dbo",
+     "table": "DIM_COMPANY",
+     "order_by": "[CompanyKey]",
+     "identity": false,
+     "columns": [
+      {
+       "name": "CompanyKey",
+       "type": "int"
+      },
+      {
+       "name": "CompanyCode",
+       "type": "nvarchar"
+      },
+      {
+       "name": "CompanyName",
+       "type": "nvarchar"
+      },
+      {
+       "name": "CompanyType",
+       "type": "nvarchar"
+      },
+      {
+       "name": "Ville",
+       "type": "nvarchar"
+      },
+      {
+       "name": "Pays",
+       "type": "nvarchar"
+      }
+     ],
+     "rows": 156,
+     "checksum": 1240265877
+    },
+    {
+     "schema": "dbo",
+     "table": "DIM_DATE",
+     "order_by": "[DateKey]",
+     "identity": false,
+     "columns": [
+      {
+       "name": "DateKey",
+       "type": "int"
+      },
+      {
+       "name": "FullDate",
+       "type": "date"
+      },
+      {
+       "name": "Day",
+       "type": "tinyint"
+      },
+      {
+       "name": "DayOfWeek",
+       "type": "tinyint"
+      },
+      {
+       "name": "DayName",
+       "type": "nvarchar"
+      },
+      {
+       "name": "WeekNumber",
+       "type": "tinyint"
+      },
+      {
+       "name": "Month",
+       "type": "tinyint"
+      },
+      {
+       "name": "MonthName",
+       "type": "nvarchar"
+      },
+      {
+       "name": "Quarter",
+       "type": "tinyint"
+      },
+      {
+       "name": "Year",
+       "type": "smallint"
+      },
+      {
+       "name": "IsWeekend",
+       "type": "bit"
+      }
+     ],
+     "rows": 242,
+     "checksum": 1967950382
+    },
+    {
+     "schema": "dbo",
+     "table": "DIM_PAYMENT",
+     "order_by": "[PaymentKey]",
+     "identity": false,
+     "columns": [
+      {
+       "name": "PaymentKey",
+       "type": "int"
+      },
+      {
+       "name": "PaymentReference",
+       "type": "nvarchar"
+      },
+      {
+       "name": "Description",
+       "type": "nvarchar"
+      },
+      {
+       "name": "IsPurchase",
+       "type": "bit"
+      },
+      {
+       "name": "CompanyId",
+       "type": "int"
+      },
+      {
+       "name": "DateKey",
+       "type": "int"
+      },
+      {
+       "name": "PaymentModeId",
+       "type": "int"
+      }
+     ],
+     "rows": 10899,
+     "checksum": 1385836090
+    },
+    {
+     "schema": "dbo",
+     "table": "DIM_PAYMENT_MODE",
+     "order_by": "[PaymentModeKey]",
+     "identity": false,
+     "columns": [
+      {
+       "name": "PaymentModeKey",
+       "type": "int"
+      },
+      {
+       "name": "PaymentMethodName",
+       "type": "nvarchar"
+      }
+     ],
+     "rows": 6,
+     "checksum": -2019242180
+    },
+    {
+     "schema": "dbo",
+     "table": "DIM_TRANSACTION",
+     "order_by": "[TransactionKey]",
+     "identity": false,
+     "columns": [
+      {
+       "name": "TransactionKey",
+       "type": "int"
+      },
+      {
+       "name": "IsPayed",
+       "type": "bit"
+      },
+      {
+       "name": "IsDestocked",
+       "type": "bit"
+      },
+      {
+       "name": "IsRestocked",
+       "type": "bit"
+      }
+     ],
+     "rows": 12497,
+     "checksum": 22335504
+    },
+    {
+     "schema": "dbo",
+     "table": "FACT_PAYMENTS",
+     "order_by": null,
+     "identity": false,
+     "columns": [
+      {
+       "name": "PaymentKey",
+       "type": "int"
+      },
+      {
+       "name": "CompanyKey",
+       "type": "int"
+      },
+      {
+       "name": "DateKey",
+       "type": "int"
+      },
+      {
+       "name": "PaymentModeKey",
+       "type": "int"
+      },
+      {
+       "name": "TransactionKey",
+       "type": "int"
+      },
+      {
+       "name": "PaymentAmount",
+       "type": "decimal"
+      },
+      {
+       "name": "UsedAmount",
+       "type": "decimal"
+      },
+      {
+       "name": "CashOperationAmount",
+       "type": "decimal"
+      },
+      {
+       "name": "PaymentCount",
+       "type": "int"
+      }
+     ],
+     "rows": 10960,
+     "checksum": 345408691
+    }
+   ]
+  },
+  {
+   "logical": "staging",
+   "default_name": "SA_DB_Pharma",
+   "collation": "SQL_Latin1_General_CP1_CI_AS",
+   "tables": [
+    {
+     "schema": "dbo",
+     "table": "company_list",
+     "order_by": "[Id]",
+     "identity": false,
+     "columns": [
+      {
+       "name": "Id",
+       "type": "int"
+      },
+      {
+       "name": "CompanyType_Id",
+       "type": "int"
+      },
+      {
+       "name": "Name",
+       "type": "nvarchar"
+      },
+      {
+       "name": "IsGuest",
+       "type": "bit"
+      },
+      {
+       "name": "Code",
+       "type": "nvarchar"
+      },
+      {
+       "name": "Ville",
+       "type": "nvarchar"
+      },
+      {
+       "name": "Pays",
+       "type": "nvarchar"
+      }
+     ],
+     "rows": 156,
+     "checksum": 646906564
+    },
+    {
+     "schema": "dbo",
+     "table": "date",
+     "order_by": "[DateKey]",
+     "identity": false,
+     "columns": [
+      {
+       "name": "DateKey",
+       "type": "int"
+      },
+      {
+       "name": "FullDate",
+       "type": "date"
+      },
+      {
+       "name": "Day",
+       "type": "tinyint"
+      },
+      {
+       "name": "DayOfWeek",
+       "type": "tinyint"
+      },
+      {
+       "name": "DayName",
+       "type": "nvarchar"
+      },
+      {
+       "name": "WeekNumber",
+       "type": "tinyint"
+      },
+      {
+       "name": "Month",
+       "type": "tinyint"
+      },
+      {
+       "name": "MonthName",
+       "type": "nvarchar"
+      },
+      {
+       "name": "Quarter",
+       "type": "tinyint"
+      },
+      {
+       "name": "Year",
+       "type": "smallint"
+      },
+      {
+       "name": "IsWeekend",
+       "type": "bit"
+      }
+     ],
+     "rows": 242,
+     "checksum": 1967950382
+    },
+    {
+     "schema": "dbo",
+     "table": "document",
+     "order_by": "[Id]",
+     "identity": false,
+     "columns": [
+      {
+       "name": "Id",
+       "type": "int"
+      },
+      {
+       "name": "DocumentNumber",
+       "type": "nvarchar"
+      },
+      {
+       "name": "DocumentDate",
+       "type": "datetime2"
+      },
+      {
+       "name": "State",
+       "type": "int"
+      },
+      {
+       "name": "TotalNetHt",
+       "type": "decimal"
+      },
+      {
+       "name": "TotalTva",
+       "type": "decimal"
+      },
+      {
+       "name": "TotalTtc",
+       "type": "decimal"
+      },
+      {
+       "name": "FinalPrice",
+       "type": "decimal"
+      },
+      {
+       "name": "IsDelivered",
+       "type": "bit"
+      },
+      {
+       "name": "DocumentType_Id",
+       "type": "int"
+      },
+      {
+       "name": "Transaction_Id",
+       "type": "int"
+      },
+      {
+       "name": "PaymentMode_Id",
+       "type": "int"
+      },
+      {
+       "name": "ProductPriceName_Id",
+       "type": "int"
+      },
+      {
+       "name": "TotalDiscount",
+       "type": "decimal"
+      },
+      {
+       "name": "CreatedDate",
+       "type": "datetime2"
+      },
+      {
+       "name": "ModifiedDate",
+       "type": "datetime2"
+      },
+      {
+       "name": "ValidatedDate",
+       "type": "datetime2"
+      },
+      {
+       "name": "ValidatedBy",
+       "type": "int"
+      },
+      {
+       "name": "Extra",
+       "type": "nvarchar"
+      },
+      {
+       "name": "TotalRetenueSurTtc",
+       "type": "decimal"
+      },
+      {
+       "name": "Company_Id",
+       "type": "int"
+      },
+      {
+       "name": "DocumentTypeName",
+       "type": "nvarchar"
+      },
+      {
+       "name": "StockFactor",
+       "type": "int"
+      },
+      {
+       "name": "IsSellType",
+       "type": "bit"
+      }
+     ],
+     "rows": 12486,
+     "checksum": -478713578
+    },
+    {
+     "schema": "dbo",
+     "table": "document_item",
+     "order_by": "[Id]",
+     "identity": false,
+     "columns": [
+      {
+       "name": "Id",
+       "type": "int"
+      },
+      {
+       "name": "DisplayOrder",
+       "type": "int"
+      },
+      {
+       "name": "Description",
+       "type": "nvarchar"
+      },
+      {
+       "name": "Quantity",
+       "type": "decimal"
+      },
+      {
+       "name": "PrixHt",
+       "type": "decimal"
+      },
+      {
+       "name": "Tva",
+       "type": "decimal"
+      },
+      {
+       "name": "PrixTotalHt",
+       "type": "decimal"
+      },
+      {
+       "name": "PrixTotalTtc",
+       "type": "decimal"
+      },
+      {
+       "name": "DiscountPourcentage",
+       "type": "decimal"
+      },
+      {
+       "name": "DiscountAmount",
+       "type": "decimal"
+      },
+      {
+       "name": "Document_Id",
+       "type": "int"
+      },
+      {
+       "name": "ProductStock_Id",
+       "type": "int"
+      },
+      {
+       "name": "ProductPackage_Id",
+       "type": "int"
+      },
+      {
+       "name": "TotalTva",
+       "type": "decimal"
+      },
+      {
+       "name": "IncludedTaxes",
+       "type": "decimal"
+      },
+      {
+       "name": "TotalTaxes",
+       "type": "decimal"
+      },
+      {
+       "name": "SumPrixNetHt",
+       "type": "decimal"
+      },
+      {
+       "name": "SumQuantityUnit",
+       "type": "decimal"
+      },
+      {
+       "name": "SumDiscountTotal",
+       "type": "decimal"
+      },
+      {
+       "name": "SumPrixTotalHt",
+       "type": "decimal"
+      },
+      {
+       "name": "SumTotalTva",
+       "type": "decimal"
+      },
+      {
+       "name": "SumIncludedTaxes",
+       "type": "decimal"
+      },
+      {
+       "name": "SumTotalTaxes",
+       "type": "decimal"
+      },
+      {
+       "name": "SumPrixTotalTtc",
+       "type": "decimal"
+      },
+      {
+       "name": "PrixTtc",
+       "type": "decimal"
+      },
+      {
+       "name": "ForcedPrixTtc",
+       "type": "decimal"
+      },
+      {
+       "name": "SumPrixNetTtc",
+       "type": "decimal"
+      },
+      {
+       "name": "Extra",
+       "type": "nvarchar"
+      },
+      {
+       "name": "PrixTvc",
+       "type": "decimal"
+      },
+      {
+       "name": "ProductStockLocation_Id",
+       "type": "int"
+      },
+      {
+       "name": "BenTaxCategory_Id",
+       "type": "int"
+      },
+      {
+       "name": "NerTaxCategory_Id",
+       "type": "int"
+      },
+      {
+       "name": "TtcDiscountPercentage",
+       "type": "decimal"
+      },
+      {
+       "name": "TtcDiscountAmount",
+       "type": "decimal"
+      },
+      {
+       "name": "ProductId",
+       "type": "int"
+      },
+      {
+       "name": "Stock_Id",
+       "type": "int"
+      },
+      {
+       "name": "SalesQuantity",
+       "type": "decimal"
+      },
+      {
+       "name": "SalesDiscountAmount",
+       "type": "decimal"
+      },
+      {
+       "name": "SalesPrixTotalHt",
+       "type": "decimal"
+      },
+      {
+       "name": "SalesTotalTva",
+       "type": "decimal"
+      },
+      {
+       "name": "SalesPrixTotalTtc",
+       "type": "decimal"
+      }
+     ],
+     "rows": 37613,
+     "checksum": 1603967072
+    },
+    {
+     "schema": "dbo",
+     "table": "payment",
+     "order_by": "[Id]",
+     "identity": false,
+     "columns": [
+      {
+       "name": "Id",
+       "type": "int"
+      },
+      {
+       "name": "Amount",
+       "type": "decimal"
+      },
+      {
+       "name": "UsedAmount",
+       "type": "decimal"
+      },
+      {
+       "name": "PaymentDate",
+       "type": "datetime2"
+      },
+      {
+       "name": "Description",
+       "type": "nvarchar"
+      },
+      {
+       "name": "Company_Id",
+       "type": "int"
+      },
+      {
+       "name": "PaymentMode_Id",
+       "type": "int"
+      },
+      {
+       "name": "GivenAmount",
+       "type": "decimal"
+      },
+      {
+       "name": "ReturnedAmount",
+       "type": "decimal"
+      },
+      {
+       "name": "DocType",
+       "type": "nvarchar"
+      },
+      {
+       "name": "PaymentReference",
+       "type": "nvarchar"
+      }
+     ],
+     "rows": 10899,
+     "checksum": -9367601
+    },
+    {
+     "schema": "dbo",
+     "table": "PaymentsList",
+     "order_by": "[Id]",
+     "identity": false,
+     "columns": [
+      {
+       "name": "Id",
+       "type": "int"
+      },
+      {
+       "name": "IsRemoved",
+       "type": "bit"
+      },
+      {
+       "name": "Company_Id",
+       "type": "int"
+      },
+      {
+       "name": "Amount",
+       "type": "decimal"
+      },
+      {
+       "name": "PaymentDate",
+       "type": "datetime2"
+      },
+      {
+       "name": "Reference",
+       "type": "nvarchar"
+      },
+      {
+       "name": "Description",
+       "type": "nvarchar"
+      },
+      {
+       "name": "PaymentMode_Id",
+       "type": "int"
+      },
+      {
+       "name": "PaymentMethodName",
+       "type": "nvarchar"
+      },
+      {
+       "name": "Extra",
+       "type": "nvarchar"
+      }
+     ],
+     "rows": 10280,
+     "checksum": 802228415
+    },
+    {
+     "schema": "dbo",
+     "table": "produit",
+     "order_by": "[ProductId]",
+     "identity": false,
+     "columns": [
+      {
+       "name": "ProductId",
+       "type": "int"
+      },
+      {
+       "name": "Code",
+       "type": "nvarchar"
+      },
+      {
+       "name": "Libelle",
+       "type": "nvarchar"
+      },
+      {
+       "name": "Marque",
+       "type": "nvarchar"
+      },
+      {
+       "name": "PrixAchatHt",
+       "type": "decimal"
+      },
+      {
+       "name": "PrixVenteHt",
+       "type": "decimal"
+      },
+      {
+       "name": "Tva",
+       "type": "decimal"
+      },
+      {
+       "name": "PrixVenteTtc",
+       "type": "decimal"
+      },
+      {
+       "name": "Quantite",
+       "type": "decimal"
+      },
+      {
+       "name": "QuantiteAlerte",
+       "type": "decimal"
+      },
+      {
+       "name": "Famille",
+       "type": "nvarchar"
+      },
+      {
+       "name": "MargeBrute",
+       "type": "decimal"
+      },
+      {
+       "name": "Unite",
+       "type": "nvarchar"
+      }
+     ],
+     "rows": 7792,
+     "checksum": -588254070
+    },
+    {
+     "schema": "dbo",
+     "table": "stock",
+     "order_by": "[Id]",
+     "identity": false,
+     "columns": [
+      {
+       "name": "Id",
+       "type": "int"
+      },
+      {
+       "name": "DocumentId",
+       "type": "int"
+      },
+      {
+       "name": "MovementDate",
+       "type": "datetime2"
+      },
+      {
+       "name": "Quantity",
+       "type": "decimal"
+      },
+      {
+       "name": "CurrentBalance",
+       "type": "decimal"
+      },
+      {
+       "name": "Description",
+       "type": "nvarchar"
+      },
+      {
+       "name": "ProductStock_Id",
+       "type": "int"
+      },
+      {
+       "name": "User_Id",
+       "type": "int"
+      },
+      {
+       "name": "Extra",
+       "type": "nvarchar"
+      },
+      {
+       "name": "ProductStockLocation_Id",
+       "type": "int"
+      },
+      {
+       "name": "CurrentLocationBalance",
+       "type": "decimal"
+      },
+      {
+       "name": "ProductId",
+       "type": "int"
+      },
+      {
+       "name": "Stock_Id",
+       "type": "int"
+      },
+      {
+       "name": "Location",
+       "type": "nvarchar"
+      }
+     ],
+     "rows": 49609,
+     "checksum": 15038875
+    },
+    {
+     "schema": "dbo",
+     "table": "transaction",
+     "order_by": "[Id]",
+     "identity": false,
+     "columns": [
+      {
+       "name": "Id",
+       "type": "int"
+      },
+      {
+       "name": "IsPayed",
+       "type": "bit"
+      },
+      {
+       "name": "PayedAmount",
+       "type": "decimal"
+      },
+      {
+       "name": "IsDestocked",
+       "type": "bit"
+      },
+      {
+       "name": "IsRestocked",
+       "type": "bit"
+      },
+      {
+       "name": "Company_Id",
+       "type": "int"
+      },
+      {
+       "name": "PaymentDocument_Id",
+       "type": "int"
+      },
+      {
+       "name": "RefundDocument_Id",
+       "type": "int"
+      },
+      {
+       "name": "DestockDocument_Id",
+       "type": "int"
+      },
+      {
+       "name": "RestockDocument_Id",
+       "type": "int"
+      }
+     ],
+     "rows": 12497,
+     "checksum": -1195794274
+    },
+    {
+     "schema": "dbo",
+     "table": "transaction_payment",
+     "order_by": "[Id]",
+     "identity": false,
+     "columns": [
+      {
+       "name": "Id",
+       "type": "int"
+      },
+      {
+       "name": "Amount",
+       "type": "decimal"
+      },
+      {
+       "name": "Transaction_Id",
+       "type": "int"
+      },
+      {
+       "name": "Payment_Id",
+       "type": "int"
+      },
+      {
+       "name": "UsedAmount",
+       "type": "decimal"
+      },
+      {
+       "name": "CashOperationAmount",
+       "type": "decimal"
+      },
+      {
+       "name": "PaymentCount",
+       "type": "int"
+      }
+     ],
+     "rows": 10962,
+     "checksum": -1301591550
+    },
+    {
+     "schema": "dbo",
+     "table": "user",
+     "order_by": "[Id]",
+     "identity": false,
+     "columns": [
+      {
+       "name": "Id",
+       "type": "int"
+      },
+      {
+       "name": "FullName",
+       "type": "nvarchar"
+      },
+      {
+       "name": "UserName",
+       "type": "nvarchar"
+      },
+      {
+       "name": "Password",
+       "type": "nvarchar"
+      },
+      {
+       "name": "PasswordSalt",
+       "type": "nvarchar"
+      },
+      {
+       "name": "Tresorerie",
+       "type": "nvarchar"
+      }
+     ],
+     "rows": 7,
+     "checksum": -1230795255
+    }
+   ]
+  }
+ ]
+}

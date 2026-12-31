@@ -1,3 +1,4 @@
+-- PharmaPulse: read-only user. tools/setup_database.py does this for you; run this file by hand only if you created the databases yourself.
 -- Creates a read-only database user for the website. It has no login and no password:
 -- the site connects with Windows authentication, then switches to this user (EXECUTE AS),
 -- so every query the site or Rafik runs can only SELECT. No business table is changed.

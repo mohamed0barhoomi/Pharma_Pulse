@@ -6,6 +6,7 @@ __pycache__/
 frontend/node_modules/
 frontend/dist/
 
-.claude/
-.pytest_cache/
 *.log
+
+# data pack of the databases: real business data, not published (see README, "Database")
+database/data/

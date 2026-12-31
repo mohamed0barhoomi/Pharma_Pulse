@@ -77,7 +77,7 @@ def test_price_and_segment_inputs_all_come_from_sql_server(model):
 def test_profitability_from_live_sql_server(client):
     product = features.records("profitability", "ELMEX DENTIFRICE SENSITIVE PRO")["items"][0]
     feats = {f["name"]: f for f in features.features("profitability", product["id"])["features"]}
-    assert feats["product_id"]["value"] == 7 and feats["prix_catalogue_ht"]["editable"] and feats["prix_catalogue_ht"]["note"]["en"].startswith("From SQL Server")
+    assert feats["product_id"]["value"] == 7 and feats["prix_catalogue_ht"]["editable"] and feats["prix_catalogue_ht"]["note"]["en"].startswith("From your data")
     r = client.post("/api/ml/profitability/predict", json={"record": product["id"], "values": {}})
     assert r.status_code == 200
     body = r.json()

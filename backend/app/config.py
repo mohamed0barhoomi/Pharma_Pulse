@@ -15,7 +15,11 @@ def _env(name: str, default: str = "") -> str:
 
 class Settings:
     sql_server = _env("SQL_SERVER", "localhost")
-    sql_driver = _env("SQL_DRIVER", "ODBC Driver 17 for SQL Server")
+    sql_driver = _env("SQL_DRIVER")      # empty = the newest "ODBC Driver .. for SQL Server" installed on this PC
+    sql_user = _env("SQL_USER")          # empty = Windows authentication (no password stored)
+    sql_password = os.environ.get("SQL_PASSWORD", "")
+    sql_encrypt = _env("SQL_ENCRYPT", "optional").lower()
+    sql_trust_cert = _env("SQL_TRUST_SERVER_CERTIFICATE", "true").lower() != "false"
     db_sales = _env("DB_SALES", "DW_Sale_Vente")
     db_payments = _env("DB_PAYMENTS", "DW_Payment")
     db_staging = _env("DB_STAGING", "SA_DB_Pharma")

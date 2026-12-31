@@ -163,7 +163,7 @@ def test_nothing_is_guessed_when_sql_server_has_no_value(lab, monkeypatch):
     # a coming day: the inputs that describe its payments do not exist, so they are asked for, with a suggestion the user may refuse
     got = features.features("daily_collections", "2025-05-01")
     assert got["missing"] == ["Nb_paiements", "Part_anonymes", "Part_mode_connu"] and got["context"]["forecast"]
-    assert all(f["value"] is None and "SQL Server" in f["suggestion"]["from"]["en"] for f in got["features"] if f["name"] in got["missing"])
+    assert all(f["value"] is None and "your data" in f["suggestion"]["from"]["en"].lower() for f in got["features"] if f["name"] in got["missing"])
     with pytest.raises(registry.ModelError) as e:
         features.run("daily_collections", "2025-05-01", {})
     assert e.value.fields == got["missing"]

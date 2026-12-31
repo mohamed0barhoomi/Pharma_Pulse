@@ -3,7 +3,7 @@ import json
 from conftest import TEST_PASSWORD
 from fastapi.testclient import TestClient
 
-PAGES = ["overview", "sales", "payments", "suppliers", "pricing", "cash", "customers"]
+PAGES = ["overview", "sales", "payments", "suppliers", "pricing", "cash", "customers", "stock"]
 
 
 def test_everything_needs_sign_in():
@@ -39,10 +39,10 @@ def test_no_secret_leaves_the_server(client):
 
 
 def test_pages_render_with_every_visual(client):
-    expected = {"overview": 4, "sales": 6, "payments": 6, "suppliers": 6, "pricing": 4, "cash": 5, "customers": 5}
+    expected = {"overview": 4, "sales": 6, "payments": 6, "suppliers": 6, "pricing": 4, "cash": 5, "customers": 5, "stock": 6}
     for p in PAGES:
         d = client.post(f"/api/bi/{p}", json={}).json()
-        assert len(d["visuals"]) == expected[p] and len(d["kpis"]) >= 6, p
+        assert len(d["visuals"]) == expected[p] and len(d["kpis"]) + len(d.get("pulse") or []) >= (5 if p == "overview" else 6), p   # the overview shows its five measures in the top strip
         assert d["headline"]["en"] and d["headline"]["fr"] and d["as_of"]
         for v in d["visuals"]:
             assert v["title"]["en"] and v["title"]["fr"], v["id"]
